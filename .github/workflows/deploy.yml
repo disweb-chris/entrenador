@@ -1,36 +1,25 @@
 name: Deploy to Hostinger
 
+# La app se mudó a https://ferrex.fit (Firebase Hosting, ver deploy-firebase.yml).
+# En imprentaonline.ar/entrenador/ sólo queda una redirección permanente, para
+# que los enlaces y marcadores viejos sigan llegando. Se publica únicamente
+# cuando cambia este archivo o la carpeta de la redirección.
 on:
   push:
     branches:
       - main
+    paths:
+      - ".github/workflows/deploy.yml"
+      - "hostinger-redirect/**"
+  workflow_dispatch:
 
 jobs:
-  build-and-deploy:
+  deploy:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          # 20+ es necesario: el service worker se minifica con
-          # @rollup/plugin-terser, que depende del global `crypto` que Node 18
-          # no expone. Node 18 ademas dejo de tener soporte en abril de 2025.
-          node-version: 22
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      # Mientras dura la mudanza a ferrex.fit, la copia vieja sigue en
-      # imprentaonline.ar/entrenador/ y necesita esa ruta base.
-      - name: Build
-        run: npm run build
-        env:
-          VITE_BASE: /entrenador/
 
       - name: Deploy via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.4
@@ -38,7 +27,7 @@ jobs:
           server: ${{ secrets.FTP_HOST }}
           username: ${{ secrets.FTP_USER }}
           password: ${{ secrets.FTP_PASSWORD }}
-          local-dir: ./dist/
+          local-dir: ./hostinger-redirect/
           server-dir: /public_html/entrenador/
           protocol: ftp
           port: 21
