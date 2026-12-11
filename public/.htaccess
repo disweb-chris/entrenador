@@ -1,0 +1,12 @@
+# El hosting (LiteSpeed + la CDN de Cloudflare de Hostinger) sirve todo con
+# max-age de un año. Para los archivos con hash está bien, pero si sw.js queda
+# guardado la app instalada nunca ve un deploy nuevo: el service worker viejo
+# sigue sirviendo la versión anterior. Estos archivos se piden siempre al origen.
+# El deploy borra la carpeta entera (dangerous-clean-slate), así que este es el
+# único .htaccess de /entrenador.
+<IfModule mod_headers.c>
+  <FilesMatch "^(sw\.js|registerSW\.js|manifest\.webmanifest|index\.html)$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header unset Expires
+  </FilesMatch>
+</IfModule>
