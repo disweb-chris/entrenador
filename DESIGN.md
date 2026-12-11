@@ -45,7 +45,7 @@ The tokens live in `src/lib/theme.js` (`C` colors, `R` corners, `F` fonts). Comp
 
 **North star: "The Quiet Instrument."** OVERLOAD is used between sets, with tired hands and an elevated pulse. The interface stays calm and gets out of the way: dark, round, airy, and with color only when the data calls for it. It is still a precise tool (numbers in mono, large targets, no decoration), but it does not shout.
 
-Since December 2026 this replaces the earlier "Competition Sheet" style (bordered boxes, uppercase with letter-spacing, Bebas Neue). **Migration status:** the HOY screen (header, days, tabs, `ExerciseCard`, `RestTimer`, the bottom bar, the toast and the report summary) uses the new system. `ObjetivosTab`, `TargetRow`, `SessionPicker`, `AuthScreen`, the loading screen and `ProgressionChart` still use the earlier one and are pending.
+Since December 2026 this replaces the earlier "Competition Sheet" style (bordered boxes, uppercase with letter-spacing, Bebas Neue). Every screen uses it: HOY, Informe, Objetivos, the session picker, login, the loading screen and the progress chart.
 
 **Key characteristics**
 - Layers are separated by tone, not by borders: canvas → surface (cards) → raised (fields, panels, buttons inside a card).
@@ -127,12 +127,26 @@ The routine lives in the user's data (`routines/{uid}`), not in code. The paste 
 
 ### SessionPicker
 
-Overlay for reviewing or correcting past sessions. It hangs off the date in the header, not off the HOY / INFORME / OBJETIVOS row: moving between sessions is navigation, not another view of the current one.
+Overlay for reviewing or correcting past sessions. It hangs off the date in the header, not off the Hoy / Informe / Objetivos row: moving between sessions is navigation, not another view of the current one.
 
-- Backdrop `rgba(10,10,10,0.82)`, panel `#111` with `1px solid #1e1e1e`, radius 12px, `z-index: Z.picker`
-- Rows are 56px tall: date (`#f0f0f0`), focus (`#888`, truncated), sets · volume (`#888`), and a green `HOY` marker on today's
-- Only sessions with completed sets are listed — an empty session is not history
-- While a past session is open, the header date and a band above the day title turn `#eab308` — `EDITANDO UNA SESIÓN ANTERIOR`, with a way back. The band uses the documented surface and divider; the yellow text carries the state, no tinted background. Editing yesterday without knowing it is the failure this prevents.
+- Backdrop `rgba(12,12,13,0.82)`, panel on surface with 22 px corners, `z-index: Z.picker`. Title "Sesiones anteriores" and a round ✕.
+- Rows are 56 px tall with 14 px corners (raised when it is the open session): date in mono, focus in ink-2 (truncated), sets · volume in muted mono, and a green "Hoy" on today's.
+- Only sessions with completed sets are listed — an empty session is not history.
+- While a past session is open, the header date and a rounded band above the day title turn warning — "Editando una sesión anterior", with a way back. Editing yesterday without knowing it is the failure this prevents.
+
+### Objetivos
+
+- "Editar / Pegar" as a segmented pill on surface; the week key in muted mono.
+- The targets list is one surface card; each exercise is a row with its name (alternatives indented and muted) and series × reps @ kg as raised 14 px number buttons. Separators are 1 px `line`.
+- Paste mode: textarea on surface 22 px (raised-hi border on focus), preview on surface 14 px, "Aplicar (n)" as a primary pill.
+
+### ProgressionChart
+
+Max weight per session: one ink-2 line with a faint fill, points ringed in ink-2, the last value in mono. Mín / Máx / delta below in muted with the numbers in mono. Green stays for completion, not for charts.
+
+### Login
+
+"Overload" in DM Sans 36/500 with a one-line subtitle, a surface card with a segmented pill (Ingresar / Registrarse), raised 52 px inputs and a primary "Entrar" pill.
 
 ### Records
 

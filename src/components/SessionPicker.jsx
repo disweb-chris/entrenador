@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { DAYS, Z } from "../lib/constants";
+import { C, R, F } from "../lib/theme";
 
 function summarize(session) {
   let done = 0, vol = 0;
@@ -34,52 +35,52 @@ export default function SessionPicker({ sessions, activeDateKey, todayDateKey, o
       onClick={e => { if (!panelRef.current?.contains(e.target)) onClose(); }}
       style={{
         position: "fixed", inset: 0, zIndex: Z.picker,
-        background: "rgba(10,10,10,0.82)",
+        background: "rgba(12,12,13,0.82)",
         display: "flex", alignItems: "flex-start", justifyContent: "center",
         padding: "64px 14px 14px",
       }}
       role="dialog" aria-modal="true" aria-label="Sesiones anteriores">
       <div ref={panelRef} style={{
-        background: "#111", border: "1px solid #1e1e1e", borderRadius: "12px",
+        background: C.surface, border: "none", borderRadius: R.card,
         width: "100%", maxWidth: "460px", maxHeight: "100%",
         display: "flex", flexDirection: "column", overflow: "hidden",
-        fontFamily: "'DM Mono', monospace",
+        fontFamily: F.sans, color: C.ink,
       }}>
         <div style={{
           display: "flex", justifyContent: "space-between", alignItems: "center",
-          padding: "0 8px 0 16px", borderBottom: "1px solid #1a1a1a", flexShrink: 0,
+          padding: "8px 8px 4px 20px", flexShrink: 0,
         }}>
-          <span style={{ fontSize: "12px", color: "#888", letterSpacing: "2px" }}>SESIONES ANTERIORES</span>
+          <span style={{ fontSize: "16px", fontWeight: 500, color: C.ink }}>Sesiones anteriores</span>
           <button onClick={onClose} aria-label="Cerrar"
             style={{
-              background: "transparent", border: "none", color: "#888", fontSize: "20px",
-              cursor: "pointer", minWidth: "44px", minHeight: "44px",
+              background: C.raised, border: "none", color: C.ink2, fontSize: "16px",
+              cursor: "pointer", minWidth: "44px", minHeight: "44px", borderRadius: R.pill,
             }}>
             ✕
           </button>
         </div>
 
-        <div style={{ overflowY: "auto", padding: "6px 0" }}>
+        <div style={{ overflowY: "auto", padding: "4px 8px 10px" }}>
           {loading && (
-            <div style={{ padding: "40px", textAlign: "center", color: "#888", fontSize: "12px", letterSpacing: "1px" }}>
-              CARGANDO…
+            <div style={{ padding: "40px", textAlign: "center", color: C.muted, fontSize: "14px" }}>
+              Cargando…
             </div>
           )}
 
           {!loading && error && (
-            <div style={{ padding: "28px 20px", textAlign: "center", fontSize: "12px", letterSpacing: "1px", lineHeight: 1.8 }}>
-              <div style={{ color: "#fca5a5" }}>NO SE PUDO LEER EL HISTORIAL</div>
+            <div style={{ padding: "28px 20px", textAlign: "center", fontSize: "14px", lineHeight: 1.8 }}>
+              <div style={{ color: C.dangerSoft }}>No se pudo leer el historial</div>
               {error.indexUrl && (
                 <a href={error.indexUrl} target="_blank" rel="noreferrer"
-                  style={{ color: "#3b82f6", textDecoration: "underline", display: "inline-block", padding: "10px 0" }}>
-                  CREAR EL ÍNDICE EN FIREBASE →
+                  style={{ color: C.target, textDecoration: "underline", display: "inline-block", padding: "10px 0" }}>
+                  Crear el índice en Firebase →
                 </a>
               )}
             </div>
           )}
 
           {!loading && !error && withWork.length === 0 && (
-            <div style={{ padding: "40px 24px", textAlign: "center", color: "#888", fontSize: "13px", lineHeight: 1.7 }}>
+            <div style={{ padding: "40px 24px", textAlign: "center", color: C.muted, fontSize: "14px", lineHeight: 1.7 }}>
               Todavía no hay sesiones registradas.<br />
               Cuando completes series van a aparecer acá.
             </div>
@@ -95,22 +96,22 @@ export default function SessionPicker({ sessions, activeDateKey, todayDateKey, o
                 aria-current={isActive ? "true" : undefined}
                 style={{
                   display: "flex", width: "100%", alignItems: "center", gap: "12px",
-                  minHeight: "56px", padding: "8px 16px", textAlign: "left",
-                  background: isActive ? "#181818" : "transparent",
-                  border: "none", borderLeft: "none", cursor: "pointer",
-                  fontFamily: "'DM Mono', monospace",
+                  minHeight: "56px", padding: "8px 12px", textAlign: "left",
+                  background: isActive ? C.raised : "transparent",
+                  border: "none", borderRadius: R.ctl, cursor: "pointer",
+                  fontFamily: F.sans,
                 }}>
-                <span style={{ color: "#f0f0f0", fontSize: "13px", flexShrink: 0, width: "84px" }}>
+                <span style={{ color: C.ink, fontSize: "14px", fontFamily: F.mono, flexShrink: 0, width: "92px" }}>
                   {s.dateKey}
                 </span>
-                <span style={{ color: "#888", fontSize: "12px", letterSpacing: "1px", flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  {(day?.focus || s.dayKey || "").toUpperCase()}
+                <span style={{ color: C.ink2, fontSize: "14px", flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  {day?.focus || s.dayKey || ""}
                 </span>
-                <span style={{ color: "#888", fontSize: "12px", flexShrink: 0, textAlign: "right" }}>
-                  {done} · {vol.toLocaleString()}kg
+                <span style={{ color: C.muted, fontSize: "13px", fontFamily: F.mono, flexShrink: 0, textAlign: "right" }}>
+                  {done} · {vol.toLocaleString()} kg
                 </span>
                 {s.dateKey === todayDateKey && (
-                  <span style={{ color: "#22c55e", fontSize: "11px", letterSpacing: "1px", flexShrink: 0 }}>HOY</span>
+                  <span style={{ color: C.done, fontSize: "12px", fontWeight: 500, flexShrink: 0 }}>Hoy</span>
                 )}
               </button>
             );

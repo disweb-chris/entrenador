@@ -1,6 +1,7 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 import TargetRow from "./TargetRow";
 import { sortedExercises, DAYS, nameWithLoad } from "../lib/constants";
+import { C, R, F } from "../lib/theme";
 import { parseRoutineText } from "../lib/routineParser";
 import { diffRoutineDay, findRoutineEntry } from "../lib/routine";
 
@@ -15,7 +16,7 @@ function targetLabel(t) {
 }
 
 const previewRow = { display: "flex", gap: "8px", alignItems: "baseline", marginBottom: "4px", lineHeight: 1.4 };
-const previewName = { fontSize: "13px", fontFamily: "'DM Mono', monospace", flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
+const previewName = { fontSize: "14px", fontFamily: F.sans, flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
@@ -103,16 +104,16 @@ export default function ObjetivosTab({
   if (!activeDay) {
     return (
       <div style={{ textAlign: "center", padding: "40px 20px" }}>
-        <div className="day-nudge" style={{ color: "#444", fontSize: "16px", marginBottom: "8px" }}>↑</div>
-        <div style={{ color: "#555", fontSize: "13px", letterSpacing: "1px" }}>SELECCIONÁ UN DÍA</div>
+        <div className="day-nudge" style={{ color: C.faint, fontSize: "16px", marginBottom: "8px" }}>↑</div>
+        <div style={{ color: C.muted, fontSize: "15px" }}>Elegí un día</div>
       </div>
     );
   }
 
   if (Object.keys(session?.exercises || {}).length === 0) {
     return (
-      <div style={{ textAlign: "center", padding: "40px 20px", color: "#555", fontSize: "13px", letterSpacing: "1px" }}>
-        AGREGÁ EJERCICIOS PRIMERO
+      <div style={{ textAlign: "center", padding: "40px 20px", color: C.muted, fontSize: "15px" }}>
+        Agregá ejercicios primero
       </div>
     );
   }
@@ -136,15 +137,15 @@ export default function ObjetivosTab({
   // ── Segmented control ─────────────────────────────────────────────────────────
 
   const segBtn = (id) => ({
-    padding: "0 14px",
-    height: "44px",
-    fontSize: "12px",
-    letterSpacing: "1px",
-    fontFamily: "'DM Mono', monospace",
-    background: mode === id ? "#f0f0f0" : "transparent",
-    color: mode === id ? "#0a0a0a" : "#555",
+    padding: "0 18px",
+    height: "40px",
+    fontSize: "14px",
+    fontWeight: mode === id ? 500 : 400,
+    fontFamily: F.sans,
+    background: mode === id ? C.ink : "transparent",
+    color: mode === id ? C.canvas : C.muted,
     border: "none",
-    borderRight: id === "edit" ? "1px solid #1e1e1e" : "none",
+    borderRadius: R.pill,
     cursor: "pointer",
     whiteSpace: "nowrap",
     flexShrink: 0,
@@ -156,25 +157,26 @@ export default function ObjetivosTab({
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
         <div style={{
           display: "inline-flex",
-          border: "1px solid #1e1e1e",
-          borderRadius: "8px",
-          overflow: "hidden",
+          background: C.surface,
+          borderRadius: R.pill,
+          padding: "3px",
+          gap: "2px",
         }}>
           <button onClick={() => switchMode("edit")} style={segBtn("edit")}>
-            EDICIÓN
+            Editar
           </button>
           <button onClick={() => switchMode("paste")} style={segBtn("paste")}>
-            PEGAR
+            Pegar
           </button>
         </div>
-        <span style={{ fontSize: "12px", color: "#555", fontFamily: "'DM Mono', monospace", letterSpacing: "0.5px" }}>
+        <span style={{ fontSize: "13px", color: C.muted, fontFamily: F.mono }}>
           {weekKey}
         </span>
       </div>
 
       {/* Edit mode */}
       {mode === "edit" && (
-        <div>
+        <div style={{ background: C.surface, borderRadius: R.card, padding: "4px 16px" }}>
           {rows.map(({ name: exName, label, secondary }) => (
             <TargetRow
               key={exName}
@@ -200,67 +202,66 @@ export default function ObjetivosTab({
             style={{
               width: "100%",
               minHeight: "160px",
-              background: "#0f0f0f",
-              border: "1px solid #1e1e1e",
-              borderRadius: "8px",
-              color: "#f0f0f0",
-              fontFamily: "'DM Mono', monospace",
+              background: C.surface,
+              border: `1.5px solid ${C.surface}`,
+              borderRadius: R.card,
+              color: C.ink,
+              fontFamily: F.mono,
               fontSize: "14px",
               lineHeight: 1.6,
-              padding: "12px",
+              padding: "16px 18px",
               resize: "none",
               outline: "none",
               boxSizing: "border-box",
               display: "block",
             }}
-            onFocus={e => { e.target.style.borderColor = "#333"; }}
-            onBlur={e => { e.target.style.borderColor = "#1e1e1e"; }}
+            onFocus={e => { e.target.style.borderColor = C.raisedHi; }}
+            onBlur={e => { e.target.style.borderColor = C.surface; }}
           />
 
           {/* Live parse preview */}
           {pasteText.trim() && (
             <div style={{
               marginTop: "8px",
-              padding: "10px 12px",
-              background: "#0d0d0d",
-              borderRadius: "6px",
-              border: "1px solid #1a1a1a",
+              padding: "14px 16px",
+              background: C.surface,
+              borderRadius: R.ctl,
             }}>
               {/* Reemplazar un día entero sin ver qué se da de baja sería
                   demasiado filoso: el preview lo dice antes de aplicar. */}
               {routineDiffs.map(({ dayKey, label, count, diff }) => (
                 <div key={dayKey} style={{ marginBottom: "10px" }}>
-                  <div style={{ ...previewRow, color: "#f0f0f0" }}>
-                    <span style={{ color: "#22c55e", fontSize: "11px", flexShrink: 0 }}>✓</span>
-                    <span style={{ ...previewName, color: "#f0f0f0", letterSpacing: "1px" }}>
-                      {label.toUpperCase()}
+                  <div style={{ ...previewRow, color: C.ink }}>
+                    <span style={{ color: C.done, fontSize: "12px", flexShrink: 0 }}>✓</span>
+                    <span style={{ ...previewName, color: C.ink, fontWeight: 500 }}>
+                      {label}
                     </span>
-                    <span style={{ color: "#888", fontSize: "12px", flexShrink: 0 }}>
+                    <span style={{ color: C.muted, fontSize: "13px", flexShrink: 0 }}>
                       {count} {count === 1 ? "ejercicio" : "ejercicios"}
                     </span>
                   </div>
                   {diff.added.length > 0 && (
-                    <div style={{ ...previewRow, paddingLeft: "19px", color: "#22c55e", fontSize: "12px" }}>
+                    <div style={{ ...previewRow, paddingLeft: "19px", color: C.done, fontSize: "13px" }}>
                       + {diff.added.join(", ")}
                     </div>
                   )}
                   {diff.removed.length > 0 && (
-                    <div style={{ ...previewRow, paddingLeft: "19px", color: "#eab308", fontSize: "12px" }}>
+                    <div style={{ ...previewRow, paddingLeft: "19px", color: C.warning, fontSize: "13px" }}>
                       − se quitan: {diff.removed.join(", ")}
                     </div>
                   )}
                   {diff.reordered && (
-                    <div style={{ ...previewRow, paddingLeft: "19px", color: "#888", fontSize: "12px" }}>
+                    <div style={{ ...previewRow, paddingLeft: "19px", color: C.muted, fontSize: "13px" }}>
                       · cambia el orden
                     </div>
                   )}
                   {diff.alternativesChanged.map(a => (
-                    <div key={a.nombre} style={{ ...previewRow, paddingLeft: "19px", color: "#888", fontSize: "12px" }}>
+                    <div key={a.nombre} style={{ ...previewRow, paddingLeft: "19px", color: C.muted, fontSize: "13px" }}>
                       · alternativas de {a.nombre}: {a.alternativas.length ? a.alternativas.join(", ") : "ninguna"}
                     </div>
                   ))}
                   {diff.restChanged.length > 0 && (
-                    <div style={{ ...previewRow, paddingLeft: "19px", color: "#888", fontSize: "12px" }}>
+                    <div style={{ ...previewRow, paddingLeft: "19px", color: C.muted, fontSize: "13px" }}>
                       · descanso: {diff.restChanged.map(r => `${r.nombre} ${r.de}→${r.a}s`).join(", ")}
                     </div>
                   )}
@@ -269,9 +270,9 @@ export default function ObjetivosTab({
 
               {targetEntries.map(([name, target]) => (
                 <div key={name} style={previewRow}>
-                  <span style={{ color: "#3b82f6", fontSize: "11px", flexShrink: 0 }}>◆</span>
-                  <span style={{ ...previewName, color: "#cccccc" }}>{name}</span>
-                  <span style={{ color: "#3b82f6", fontSize: "13px", fontFamily: "'DM Mono', monospace", flexShrink: 0 }}>
+                  <span style={{ color: C.muted, fontSize: "11px", flexShrink: 0 }}>◆</span>
+                  <span style={{ ...previewName, color: C.ink2 }}>{name}</span>
+                  <span style={{ color: C.ink, fontSize: "13px", fontFamily: F.mono, flexShrink: 0 }}>
                     {targetLabel(target)}
                   </span>
                 </div>
@@ -279,15 +280,15 @@ export default function ObjetivosTab({
 
               {parsed.errors.map((err, i) => (
                 <div key={i} style={previewRow}>
-                  <span style={{ color: "#ef4444", fontSize: "11px", flexShrink: 0 }}>✗</span>
-                  <span style={{ color: "#888", fontSize: "12px", fontFamily: "'DM Mono', monospace" }}>
+                  <span style={{ color: C.danger, fontSize: "12px", flexShrink: 0 }}>✗</span>
+                  <span style={{ color: C.muted, fontSize: "13px", fontFamily: F.mono }}>
                     {err}
                   </span>
                 </div>
               ))}
 
               {routineDiffs.length > 0 && (
-                <div style={{ color: "#888", fontSize: "11px", letterSpacing: "0.5px", marginTop: "8px", paddingTop: "8px", borderTop: "1px solid #1a1a1a", lineHeight: 1.6 }}>
+                <div style={{ color: C.muted, fontSize: "13px", marginTop: "10px", paddingTop: "10px", borderTop: `1px solid ${C.line}`, lineHeight: 1.6 }}>
                   La rutina se aplica desde la próxima sesión de cada día. Las
                   series ya registradas no se tocan.
                 </div>
@@ -298,10 +299,9 @@ export default function ObjetivosTab({
           {/* Footer: status + apply button */}
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "12px", gap: "12px" }}>
             <span style={{
-              fontSize: "12px",
-              fontFamily: "'DM Mono', monospace",
-              letterSpacing: "0.3px",
-              color: applyStatus === "ok" ? "#22c55e" : applyStatus === "partial" ? "#f97316" : "#555",
+              fontSize: "13px",
+              fontFamily: F.sans,
+              color: applyStatus === "ok" ? C.done : applyStatus === "partial" ? "#f97316" : C.muted,
               flex: 1,
               minHeight: "20px",
             }}>
@@ -311,21 +311,22 @@ export default function ObjetivosTab({
               onClick={handleApply}
               disabled={!hasItems || applyStatus === "ok"}
               style={{
-                background: hasItems && applyStatus !== "ok" ? "#f0f0f0" : "#1a1a1a",
-                color: hasItems && applyStatus !== "ok" ? "#0a0a0a" : "#444",
+                background: hasItems && applyStatus !== "ok" ? C.ink : C.surface,
+                color: hasItems && applyStatus !== "ok" ? C.canvas : C.faint,
                 border: "none",
-                borderRadius: "8px",
-                padding: "12px 18px",
-                fontFamily: "'DM Mono', monospace",
-                fontSize: "13px",
-                letterSpacing: "1px",
+                borderRadius: R.pill,
+                padding: "0 22px",
+                minHeight: "48px",
+                fontFamily: F.sans,
+                fontSize: "15px",
+                fontWeight: 500,
                 cursor: hasItems && applyStatus !== "ok" ? "pointer" : "not-allowed",
                 whiteSpace: "nowrap",
                 flexShrink: 0,
                 transition: "background 150ms ease-out, color 150ms ease-out",
               }}
             >
-              {hasItems ? `APLICAR (${routineDiffs.length + targetEntries.length})` : "APLICAR"}
+              {hasItems ? `Aplicar (${routineDiffs.length + targetEntries.length})` : "Aplicar"}
             </button>
           </div>
         </div>

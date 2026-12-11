@@ -2,6 +2,7 @@ import { useState } from "react";
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../lib/firebase";
 import { setUserProfile } from "../lib/db";
+import { C, R, F, FONTS_URL } from "../lib/theme";
 
 export default function AuthScreen() {
   const [mode, setMode] = useState("login");
@@ -36,36 +37,37 @@ export default function AuthScreen() {
 
   return (
     <div style={{
-      minHeight: "100vh", background: "#0a0a0a", display: "flex",
+      minHeight: "100vh", background: C.canvas, display: "flex",
       alignItems: "center", justifyContent: "center", padding: "24px",
-      fontFamily: "'DM Mono', monospace",
+      fontFamily: F.sans, color: C.ink,
     }}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Bebas+Neue&display=swap');
+        @import url('${FONTS_URL}');
+        input::placeholder { color: ${C.faint}; }
         * { box-sizing: border-box; }
         button { touch-action: manipulation; transition: transform 120ms ease-out; }
         button:active { transform: scale(0.97); }
       `}</style>
       <div style={{ width: "100%", maxWidth: "400px" }}>
-        <div style={{ textAlign: "center", marginBottom: "48px" }}>
-          <div style={{ fontFamily: "'Bebas Neue'", fontSize: "56px", letterSpacing: "8px", color: "#f0f0f0", lineHeight: 1 }}>
-            OVERLOAD
+        <div style={{ textAlign: "center", marginBottom: "40px" }}>
+          <div style={{ fontSize: "36px", fontWeight: 500, color: C.ink, lineHeight: 1.1 }}>
+            Overload
           </div>
-          <div style={{ color: "#555", fontSize: "13px", letterSpacing: "3px", marginTop: "8px" }}>
-            PROGRESSIVE OVERLOAD TRACKER
+          <div style={{ color: C.muted, fontSize: "15px", marginTop: "8px" }}>
+            Sobrecarga progresiva, serie a serie
           </div>
         </div>
 
-        <div style={{ background: "#111", border: "1px solid #1e1e1e", borderRadius: "12px", padding: "28px" }}>
-          <div style={{ display: "flex", marginBottom: "24px", background: "#0a0a0a", borderRadius: "8px", padding: "4px" }}>
+        <div style={{ background: C.surface, borderRadius: R.card, padding: "24px" }}>
+          <div style={{ display: "flex", marginBottom: "20px", background: C.raised, borderRadius: R.pill, padding: "3px" }}>
             {["login", "register"].map(m => (
               <button key={m} onClick={() => { setMode(m); setError(""); }}
                 style={{
-                  flex: 1, padding: "12px", border: "none", borderRadius: "6px",
-                  background: mode === m ? "#f0f0f0" : "transparent",
-                  color: mode === m ? "#0a0a0a" : "#555",
-                  fontFamily: "'DM Mono'", fontSize: "13px", letterSpacing: "1px",
-                  cursor: "pointer", textTransform: "uppercase",
+                  flex: 1, padding: "0 12px", minHeight: "44px", border: "none", borderRadius: R.pill,
+                  background: mode === m ? C.ink : "transparent",
+                  color: mode === m ? C.canvas : C.muted,
+                  fontFamily: F.sans, fontSize: "15px", fontWeight: mode === m ? 500 : 400,
+                  cursor: "pointer",
                 }}>
                 {m === "login" ? "Ingresar" : "Registrarse"}
               </button>
@@ -98,7 +100,7 @@ export default function AuthScreen() {
           />
 
           {error && (
-            <div style={{ color: "#ef4444", fontSize: "13px", marginTop: "12px", letterSpacing: "0.5px" }}>
+            <div style={{ color: C.dangerSoft, fontSize: "14px", marginTop: "12px" }}>
               {error}
             </div>
           )}
@@ -107,14 +109,14 @@ export default function AuthScreen() {
             onClick={handleSubmit}
             disabled={loading}
             style={{
-              width: "100%", marginTop: "20px", padding: "16px",
-              background: loading ? "#1a1a1a" : "#f0f0f0",
-              color: loading ? "#444" : "#0a0a0a",
-              border: "none", borderRadius: "8px",
-              fontFamily: "'DM Mono'", fontSize: "14px", letterSpacing: "2px",
-              cursor: loading ? "not-allowed" : "pointer", textTransform: "uppercase",
+              width: "100%", marginTop: "20px", padding: "0 16px", minHeight: "52px",
+              background: loading ? C.raised : C.ink,
+              color: loading ? C.faint : C.canvas,
+              border: "none", borderRadius: R.pill,
+              fontFamily: F.sans, fontSize: "16px", fontWeight: 500,
+              cursor: loading ? "not-allowed" : "pointer",
             }}>
-            {loading ? "..." : mode === "login" ? "Entrar" : "Crear cuenta"}
+            {loading ? "…" : mode === "login" ? "Entrar" : "Crear cuenta"}
           </button>
         </div>
       </div>
@@ -124,7 +126,7 @@ export default function AuthScreen() {
 
 const inputStyle = {
   width: "100%", marginBottom: "12px", padding: "14px 16px",
-  background: "#0f0f0f", border: "1px solid #222", borderRadius: "8px",
-  color: "#f0f0f0", fontFamily: "'DM Mono'", fontSize: "16px", outline: "none",
+  background: C.raised, border: "none", borderRadius: R.ctl, minHeight: "52px",
+  color: C.ink, fontFamily: F.sans, fontSize: "16px", outline: "none",
   display: "block",
 };
