@@ -164,3 +164,33 @@ export function formatSpan(seconds) {
   const m = Math.round(seconds / 60);
   return m >= 60 ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m` : `${m}m`;
 }
+
+const volumeOf = exercises => Object.values(exercises || {}).reduce((sum, ex) =>
+  sum + (ex?.sets || []).filter(s => s.done)
+    .reduce((a, s) => a + (parseFloat(s.weight) || 0) * (parseInt(s.reps) || 0), 0), 0);
+
+/**
+ * Lo importante del día para mostrar arriba del informe: volumen frente a la
+ * sesión anterior, récords, estancados y series al fallo. El informe en texto
+ * es para Claude; esto es para leerlo de un vistazo en el teléfono.
+ */
+export function reportSummary({ session, lastSession, bests, stagnations }) {
+  const entries = Object.entries(session?.exercises || {});
+  const volume = volumeOf(session?.exercises);
+  const prevVolume = lastSession ? volumeOf(lastSession.exercises) : null;
+  const records = [], stagnated = [], toFailure = [];
+  let doneSets = 0, totalSets = 0;
+  for (const [name, ex] of entries) {
+    const sets = ex?.sets || [];
+    const done = sets.filter(s => s.done);
+    totalSets += sets.length;
+    doneSets += done.length;
+    if (!done.length) continue;
+    const rec = recordStatus(sets, bests?.[name]);
+    if (rec.isRecord) records.push(name);
+    else if (stagnations?.[name]) stagnated.push(name);
+    if (done.filter(s => s.rir === 0).length > 1) toFailure.push(name);
+  }
+  const deltaPct = prevVolume ? Math.round(((volume - prevVolume) / prevVolume) * 100) : null;
+  return { volume, prevVolume, deltaPct, doneSets, totalSets, records, stagnated, toFailure };
+}

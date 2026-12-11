@@ -5,6 +5,7 @@ import ProgressionChart from "./ProgressionChart";
 import { recordStatus, formatMark, roundKg } from "../lib/records";
 import { stagnationLabel } from "../lib/stagnation";
 import { sameExercise } from "../lib/routine";
+import { vibrate } from "../lib/sound";
 
 export default function ExerciseCard({ name, type, data, load, variants, baseName, canSaveVariant, onSwitchVariant, lastData, target, onUpdate, onPatch, onNotify, onDelete, onStartRest, loadHistory, best, stagnation, isActive }) {
   const [showNotes, setShowNotes] = useState(false);
@@ -128,6 +129,8 @@ export default function ExerciseCard({ name, type, data, load, variants, baseNam
       idx === i ? { ...set, done: newDone, doneAt: newDone ? Date.now() : null } : set
     );
     if (newDone) {
+      // Un toque corto confirma la serie sin mirar la pantalla.
+      vibrate(25);
       // Fija restTime en la sesión al usarlo, así la próxima sesión lo hereda
       onUpdate({ ...data, sets: updated, restTime: effectiveRest });
       onStartRest(effectiveRest, name, type);
