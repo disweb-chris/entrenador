@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { C, R, F } from "../lib/theme";
 
 // `label` es lo que se muestra (con la carga); `secondary` marca una
 // alternativa que hoy no está en la sesión.
@@ -76,11 +77,11 @@ export default function TargetRow({ name, label, secondary, target, onChange, on
           style={{
             width,
             height: "44px",
-            background: "#0f0f0f",
-            border: "1px solid #3b82f6",
-            borderRadius: "6px",
-            color: "#f0f0f0",
-            fontFamily: "'DM Mono', monospace",
+            background: C.raised,
+            border: `1.5px solid ${C.ink2}`,
+            borderRadius: R.ctl,
+            color: C.ink,
+            fontFamily: F.mono,
             fontSize: "16px",
             textAlign: "center",
             padding: "0 4px",
@@ -94,11 +95,13 @@ export default function TargetRow({ name, label, secondary, target, onChange, on
       <button
         onClick={() => startEdit(field)}
         style={{
-          background: "transparent",
+          // Cada número es un botón redondeado: se ve que se puede tocar sin
+          // el subrayado punteado azul de antes.
+          background: C.raised,
           border: "none",
-          borderBottom: `1px dashed ${val != null ? "#1a3d70" : "#222"}`,
-          color: val != null ? "#3b82f6" : "#383838",
-          fontFamily: "'DM Mono', monospace",
+          borderRadius: R.ctl,
+          color: val != null ? C.ink : C.faint,
+          fontFamily: F.mono,
           fontSize: "16px",
           cursor: "pointer",
           padding: "0 4px",
@@ -124,35 +127,35 @@ export default function TargetRow({ name, label, secondary, target, onChange, on
   // ejercicio era cada objetivo.
   return (
     <div style={{
-      padding: "8px 0 2px",
+      padding: "12px 0 6px",
       paddingLeft: secondary ? "14px" : 0,
-      borderBottom: "1px solid #1a1a1a",
+      borderBottom: `1px solid ${C.line}`,
     }}>
       <div style={{
-        color: secondary ? "#888" : "#cccccc",
-        fontSize: "14px",
-        fontFamily: "'DM Mono', monospace",
-        letterSpacing: "0.3px",
+        color: secondary ? C.muted : C.ink,
+        fontSize: "15px",
+        fontFamily: F.sans,
+        marginBottom: "4px",
         lineHeight: 1.4,
         overflowWrap: "anywhere",
       }}>
         {secondary && "↳ "}{label ?? name}
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", gap: "2px" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "4px", paddingBottom: "6px" }}>
         {cell("series")}
         <span style={sepSt}>×</span>
         {cell("reps")}
         <span style={sepSt}>@</span>
         {cell("peso")}
-        <span style={{ color: "#444", fontSize: "13px", fontFamily: "'DM Mono', monospace", marginLeft: "2px", userSelect: "none" }}>kg</span>
+        <span style={{ color: C.muted, fontSize: "13px", fontFamily: F.sans, marginLeft: "2px", userSelect: "none" }}>kg</span>
 
         <button
           onClick={onRemove}
           style={{
             background: "transparent",
             border: "none",
-            color: "#555555",
+            color: C.faint,
             fontSize: "16px",
             cursor: "pointer",
             marginLeft: "auto",
@@ -162,7 +165,7 @@ export default function TargetRow({ name, label, secondary, target, onChange, on
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            fontFamily: "'DM Mono'",
+            fontFamily: F.sans,
             opacity: hasTarget ? 1 : 0,
             pointerEvents: hasTarget ? "auto" : "none",
             transition: "opacity 150ms ease-out",
@@ -178,9 +181,9 @@ export default function TargetRow({ name, label, secondary, target, onChange, on
 }
 
 const sepSt = {
-  color: "#444",
+  color: C.muted,
   fontSize: "14px",
-  fontFamily: "'DM Mono', monospace",
+  fontFamily: F.mono,
   padding: "0 2px",
   userSelect: "none",
   lineHeight: 1,

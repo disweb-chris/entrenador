@@ -3,6 +3,7 @@ import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "./lib/firebase";
 import { getUserProfile } from "./lib/db";
 import AuthScreen from "./components/AuthScreen";
+import { C, F, FONTS_URL } from "./lib/theme";
 import SessionView from "./components/SessionView";
 
 export default function App() {
@@ -31,13 +32,12 @@ export default function App() {
   if (user === undefined || (user && profile === undefined)) {
     return (
       <div style={{
-        minHeight: "100vh", background: "#0a0a0a", display: "flex",
+        minHeight: "100vh", background: C.canvas, display: "flex",
         alignItems: "center", justifyContent: "center",
-        fontFamily: "'Bebas Neue', sans-serif", fontSize: "28px",
-        letterSpacing: "6px", color: "#1a1a1a",
+        fontFamily: F.sans, fontSize: "24px", fontWeight: 500, color: C.raisedHi,
       }}>
-        <style>{`@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');`}</style>
-        OVERLOAD
+        <style>{`@import url('${FONTS_URL}');`}</style>
+        Overload
       </div>
     );
   }
