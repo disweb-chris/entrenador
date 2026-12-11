@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { DAYS, getDateKey, getTodayDayKey, getNextDayKey, sortedExercises, makeEmptySet, Z } from "../lib/constants";
-import { withDefaults, seedRoutine, sessionExercisesFromRoutine, findRoutineEntry, switchVariant, syncSessionExercises } from "../lib/routine";
+import { withDefaults, seedRoutine, sessionExercisesFromRoutine, findRoutineEntry, switchVariant, syncSessionExercises, sameExercise } from "../lib/routine";
 import { saveSession, getSession, getSessionForDay, getLastSession, getTargets, overwriteTargets, getRecentSessions, exerciseHistoryFrom, setUserProfile, getRoutine, saveRoutine } from "../lib/db";
 import { generateReport, getWeekKey } from "../lib/report";
 import { useRestTimer, useSessionTimer } from "../hooks/useTimer";
@@ -276,7 +276,7 @@ export default function SessionView({ user, profile, onSignOut }) {
     const existing = session?.exercises?.[variant.nombre];
     // Volver a una variante que ya tiene series hechas hoy está bien (switchVariant
     // no la duplica); chocar con otro ejercicio distinto de la sesión, no.
-    const sameSlot = existing && (variant.nombre === baseName || existing.variantOf === baseName);
+    const sameSlot = existing && (sameExercise(variant.nombre, baseName) || sameExercise(existing.variantOf, baseName));
     if (existing && !sameSlot) return `"${variant.nombre}" ya está en la sesión de hoy.`;
     if (existing) {
       // Ya está: alcanza con dejar la actual si no tiene series hechas.
@@ -306,11 +306,11 @@ export default function SessionView({ user, profile, onSignOut }) {
 
   function addAlternative(baseName, alt) {
     const day = routine?.[activeDay];
-    if (!day?.ejercicios?.some(e => e.nombre === baseName)) return;
+    if (!day?.ejercicios?.some(e => sameExercise(e.nombre, baseName))) return;
     const ejercicios = day.ejercicios.map(e => {
-      if (e.nombre !== baseName) return e;
+      if (!sameExercise(e.nombre, baseName)) return e;
       const alts = e.alternativas || [];
-      if (alts.some(a => a.nombre.toLowerCase() === alt.nombre.toLowerCase())) return e;
+      if (alts.some(a => sameExercise(a.nombre, alt.nombre))) return e;
       return { ...e, alternativas: [...alts, alt] };
     });
     const next = { ...routine, [activeDay]: { ...day, ejercicios } };
