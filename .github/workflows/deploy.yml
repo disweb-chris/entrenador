@@ -25,8 +25,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Mientras dura la mudanza a ferrex.fit, la copia vieja sigue en
+      # imprentaonline.ar/entrenador/ y necesita esa ruta base.
       - name: Build
         run: npm run build
+        env:
+          VITE_BASE: /entrenador/
 
       - name: Deploy via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.4
