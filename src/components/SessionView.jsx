@@ -1,8 +1,8 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { DAYS, getDateKey, getTodayDayKey, getNextDayKey, sortedExercises, makeEmptySet, Z } from "../lib/constants";
 import { withDefaults, seedRoutine, sessionExercisesFromRoutine, findRoutineEntry, switchVariant, moveToVariant, syncSessionExercises, sameExercise } from "../lib/routine";
-import { saveSession, getSession, getSessionForDay, getLastSession, getTargets, overwriteTargets, getRecentSessions, exerciseHistoryFrom, setUserProfile, getRoutine, saveRoutine } from "../lib/db";
-import { generateReport, getWeekKey, sessionSpanSeconds, formatSpan } from "../lib/report";
+import { saveSession, getSession, getLastSession, getTargets, overwriteTargets, getRecentSessions, exerciseHistoryFrom, setUserProfile, getRoutine, saveRoutine } from "../lib/db";
+import { generateReport, getWeekKey, sessionSpanSeconds, formatSpan, reportSummary } from "../lib/report";
 import { useRestTimer, useSessionTimer } from "../hooks/useTimer";
 import { useWakeLock } from "../hooks/useWakeLock";
 import ExerciseCard from "./ExerciseCard";
@@ -104,7 +104,10 @@ export default function SessionView({ user, profile, onSignOut }) {
         // Una rutina distinta vuelve a cargar el día entero (efecto de carga).
         if (JSON.stringify(next) !== JSON.stringify(routine)) { setRoutine(next); return; }
       }
-      if (tg) setTargets(tg.merged);
+      if (tg) {
+        setTargets(tg.merged);
+        targetsCacheRef.current = { at: Date.now(), value: tg };
+      }
       const isToday = activeDateKey === dateKey;
       const sync = exercises => (isToday && tg)
         ? syncSessionExercises(exercises, routine?.[activeDay], { targets: tg.merged, dayKey: activeDay })
@@ -135,6 +138,7 @@ export default function SessionView({ user, profile, onSignOut }) {
   // Sumar una alternativa desde la tarjeta cambia la rutina, pero la sesión en
   // memoria ya tiene el cambio: recargar el día lo pisaría antes de guardarse.
   const skipRoutineReloadRef = useRef(false);
+  const targetsCacheRef = useRef(null);
   useEffect(() => {
     if (!activeDay) { setLoading(false); return; }
     if (!routine) return; // sin rutina una sesión nueva saldría sin ejercicios
@@ -203,16 +207,23 @@ export default function SessionView({ user, profile, onSignOut }) {
     setLoading(true);
     const viewingDate = targetDate || dateKey;
     const isPast = viewingDate !== dateKey;
-    const [snap, { merged: dayTargets }] = await Promise.all([
-      isPast ? getSession(user.uid, viewingDate, dayKey)
-             : getSessionForDay(user.uid, dateKey, dayKey),
-      fetchTargets(),
+    // Todo en paralelo. Antes: la sesión de hoy y, si no existía, hasta 7
+    // lecturas más de días anteriores, una tras otra, que después se
+    // descartaban; recién entonces la sesión anterior. Cambiar a un día sin
+    // hacer tardaba ~5 s. Los objetivos son de la semana: se reusan al cambiar
+    // de día (la recarga al volver a la app los trae de nuevo).
+    const cachedTargets = targetsCacheRef.current;
+    const freshTargets = cachedTargets && Date.now() - cachedTargets.at < 120000;
+    const [snap, { merged: dayTargets }, last] = await Promise.all([
+      getSession(user.uid, viewingDate, dayKey),
+      freshTargets ? cachedTargets.value : fetchTargets(),
+      getLastSession(user.uid, dayKey, viewingDate),
     ]);
+    if (!freshTargets) targetsCacheRef.current = { at: Date.now(), value: { merged: dayTargets } };
 
     // Only use a saved session if it belongs to the date being viewed; older
     // ones are reference material, not the session you are editing.
     const loaded = snap?.dateKey === viewingDate ? snap : null;
-    const last = await getLastSession(user.uid, dayKey, viewingDate);
 
     skipSaveRef.current = true; // lo que viene de la DB no hay que re-escribirlo
     touchedRef.current = false;
@@ -484,6 +495,7 @@ export default function SessionView({ user, profile, onSignOut }) {
   function applyTargets(newTargets) {
     const prevTargets = targets || {};
     setTargets(newTargets);
+    targetsCacheRef.current = { at: Date.now(), value: { merged: newTargets } };
     overwriteTargets(user.uid, getWeekKey(), newTargets);
     if (activeDateKey !== dateKey || !activeDay) return;
     setSession(prev => {
@@ -801,7 +813,9 @@ export default function SessionView({ user, profile, onSignOut }) {
             {sortedExercises(session?.exercises, activeDay).map(([name, data]) => {
               const slot = findRoutineEntry(routine?.[activeDay], name, data.variantOf);
               return (
-              <div key={name} data-exercise={name} style={{ scrollMarginTop: "12px" }}>
+              // Con el descanso en pantalla (arriba a la derecha) la tarjeta queda
+              // más abajo al saltar a ella, para que no le tape el encabezado.
+              <div key={name} data-exercise={name} style={{ scrollMarginTop: timer.active ? "132px" : "12px" }}>
               <ExerciseCard
                 name={name}
                 type={data.type || "isolation"}
@@ -911,6 +925,10 @@ export default function SessionView({ user, profile, onSignOut }) {
                 {copied ? "✓ COPIADO" : "COPIAR"}
               </button>
             </div>
+            <ReportSummary
+              summary={reportSummary({ session, lastSession, bests, stagnations })}
+              duration={sessionTimer.running ? sessionTimer.formatted : spanSeconds ? formatSpan(spanSeconds) : null}
+            />
             <pre style={{
               background: "#0f0f0f", border: "1px solid #1e1e1e", borderRadius: "8px",
               padding: "16px", fontSize: "13px", color: "#ccc", whiteSpace: "pre-wrap",
@@ -1018,3 +1036,34 @@ const actionBtn = {
   fontFamily: "'DM Mono'", fontSize: "13px", letterSpacing: "1px",
   cursor: "pointer", background: "transparent",
 };
+
+// Resumen del informe: lo que importa de la sesión, antes del texto largo.
+function ReportSummary({ summary, duration }) {
+  const { volume, deltaPct, doneSets, totalSets, records, stagnated, toFailure } = summary;
+  const tile = (label, value, color = "#f0f0f0", sub) => (
+    <div style={{ background: "#111", border: "1px solid #1e1e1e", borderRadius: "8px", padding: "10px 12px", minWidth: 0 }}>
+      <div style={{ fontSize: "10px", color: "#888", letterSpacing: "1.5px" }}>{label}</div>
+      <div style={{ fontFamily: "'Bebas Neue'", fontSize: "26px", lineHeight: 1.1, color }}>{value}</div>
+      {sub && <div style={{ fontSize: "11px", color: "#888" }}>{sub}</div>}
+    </div>
+  );
+  const list = (icon, color, title, names) => names.length > 0 && (
+    <div style={{ fontSize: "13px", lineHeight: 1.6, marginBottom: "6px" }}>
+      <span style={{ color }}>{icon} {title}:</span>{" "}
+      <span style={{ color: "#ccc" }}>{names.join(", ")}</span>
+    </div>
+  );
+  return (
+    <div style={{ marginBottom: "14px" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "8px", marginBottom: "10px" }}>
+        {tile("VOLUMEN", `${volume.toLocaleString()}kg`, "#f0f0f0",
+          deltaPct == null ? "sin sesión anterior" : `${deltaPct > 0 ? "+" : ""}${deltaPct}% vs anterior`)}
+        {tile("SERIES", `${doneSets}/${totalSets}`, doneSets === totalSets && totalSets > 0 ? "#22c55e" : "#f0f0f0")}
+        {tile("DURACIÓN", duration || "—")}
+      </div>
+      {list("★", "#22c55e", records.length === 1 ? "Récord" : "Récords", records)}
+      {list("⚠", "#eab308", "Estancados", stagnated)}
+      {list("⚠", "#fca5a5", "Al fallo (RIR 0)", toFailure)}
+    </div>
+  );
+}
