@@ -7,14 +7,17 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
 
-    // Sessions: only owner.
+    // Sessions: only owner. Doc IDs are `${uid}_${dateKey}_${dayKey}` — the
+    // uid prefix must also match the caller, otherwise someone who knows a
+    // victim's uid could squat their predictable doc ID and lock them out.
     // Reads of missing docs (resource == null) must be allowed: the app probes
-    // past dates with getDoc. Creates/updates must carry the caller's uid.
+    // past dates with getDoc.
     match /sessions/{sessionId} {
       allow read: if request.auth != null
         && (resource == null || resource.data.uid == request.auth.uid);
       allow create: if request.auth != null
-        && request.resource.data.uid == request.auth.uid;
+        && request.resource.data.uid == request.auth.uid
+        && sessionId.split('_')[0] == request.auth.uid;
       allow update: if request.auth != null
         && resource.data.uid == request.auth.uid
         && request.resource.data.uid == request.auth.uid;
@@ -22,17 +25,21 @@ service cloud.firestore {
         && resource.data.uid == request.auth.uid;
     }
 
-    // Routine: one document per user, keyed by uid.
+    // Routine: one document per user, keyed by uid. Faltaba en las reglas
+    // publicadas: la app no podía leer la rutina (ni sus alternativas) y
+    // caía en una armada desde las sesiones.
     match /routines/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
 
-    // Targets: only owner
+    // Targets: only owner. Doc IDs are `${uid}_${weekKey}` — same ID-squatting
+    // guard as sessions above.
     match /targets/{targetId} {
       allow read: if request.auth != null
         && (resource == null || resource.data.uid == request.auth.uid);
       allow create: if request.auth != null
-        && request.resource.data.uid == request.auth.uid;
+        && request.resource.data.uid == request.auth.uid
+        && targetId.split('_')[0] == request.auth.uid;
       allow update: if request.auth != null
         && resource.data.uid == request.auth.uid
         && request.resource.data.uid == request.auth.uid;
