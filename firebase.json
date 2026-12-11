@@ -9,7 +9,6 @@
       "firebase.json",
       "**/.*"
     ],
-    "cleanUrls": true,
     "rewrites": [
       {
         "source": "**",
@@ -36,7 +35,7 @@
         ]
       },
       {
-        "source": "@(/|/index.html|/sw.js|/registerSW.js|/manifest.webmanifest|/workbox-*.js)",
+        "regex": "^/(index\\.html|sw\\.js|registerSW\\.js|manifest\\.webmanifest|workbox-[^/]*\\.js)?$",
         "headers": [
           {
             "key": "Cache-Control",
