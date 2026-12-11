@@ -2,255 +2,119 @@
 name: OVERLOAD
 description: Progressive overload tracker for athletes who measure everything.
 colors:
-  ink-primary: "#f0f0f0"
-  ink-secondary: "#cccccc"
-  ink-muted: "#888888"
-  ink-disabled: "#555555"
-  bg-canvas: "#0a0a0a"
-  bg-surface: "#111111"
-  bg-input: "#0f0f0f"
-  bg-divider: "#1a1a1a"
-  border-default: "#1e1e1e"
-  border-subtle: "#333333"
-  accent-done: "#22c55e"
-  accent-target: "#3b82f6"
-  accent-error: "#ef4444"
+  canvas: "#0c0c0d"
+  surface: "#161618"
+  raised: "#1f1f22"
+  raised-hi: "#2a2a2e"
+  line: "#232326"
+  ink: "#f2f2f2"
+  ink-2: "#bdbdc2"
+  muted: "#8a8a8f"
+  faint: "#5c5c62"
+  done: "#22c55e"
+  on-done: "#08260f"
+  target: "#3b82f6"
+  danger: "#ef4444"
+  danger-soft: "#fca5a5"
+  danger-surface: "#2a1414"
+  warning: "#eab308"
   rir-failure: "#ef4444"
   rir-objective: "#f97316"
   rir-ok: "#eab308"
   rir-light: "#22c55e"
   rir-easy: "#6b7280"
-  state-error-surface: "#7f1d1d"
 typography:
-  display:
-    fontFamily: "'Bebas Neue', sans-serif"
-    fontSize: "38px"
-    fontWeight: 400
-    lineHeight: 1
-    letterSpacing: "5px"
-  title:
+  text:
+    fontFamily: "'DM Sans', system-ui, sans-serif"
+    weights: [400, 500]
+  numbers:
     fontFamily: "'DM Mono', monospace"
-    fontSize: "22px"
-    fontWeight: 500
-    lineHeight: 1.2
-    letterSpacing: "2px"
-  body:
-    fontFamily: "'DM Mono', monospace"
-    fontSize: "15px"
-    fontWeight: 400
-    lineHeight: 1.5
-  label:
-    fontFamily: "'DM Mono', monospace"
-    fontSize: "13px"
-    fontWeight: 400
-    letterSpacing: "1px"
-  data:
-    fontFamily: "'DM Mono', monospace"
-    fontSize: "16px"
-    fontWeight: 400
-    lineHeight: 1
-  micro:
-    fontFamily: "'DM Mono', monospace"
-    fontSize: "11px"
-    fontWeight: 400
-    letterSpacing: "1px"
+    weights: [400, 500]
 rounded:
-  none: "0"
-  sm: "4px"
-  md: "6px"
-  lg: "8px"
-  card: "12px"
-  pill: "50px"
+  card: "22px"
+  control: "14px"
+  pill: "999px"
   circle: "50%"
-spacing:
-  xs: "4px"
-  sm: "8px"
-  md: "12px"
-  lg: "16px"
-  xl: "18px"
-  2xl: "24px"
-components:
-  button-primary:
-    backgroundColor: "{colors.ink-primary}"
-    textColor: "{colors.bg-canvas}"
-    rounded: "{rounded.lg}"
-    padding: "12px 18px"
-  button-primary-hover:
-    backgroundColor: "#d0d0d0"
-    textColor: "{colors.bg-canvas}"
-  button-ghost:
-    backgroundColor: "transparent"
-    textColor: "{colors.ink-secondary}"
-    rounded: "{rounded.lg}"
-    padding: "12px 18px"
-  button-ghost-hover:
-    backgroundColor: "{colors.bg-surface}"
-    textColor: "{colors.ink-primary}"
-  button-session-idle:
-    backgroundColor: "{colors.bg-surface}"
-    textColor: "{colors.ink-muted}"
-    rounded: "{rounded.lg}"
-    padding: "16px"
-  button-session-active:
-    backgroundColor: "#1a0a0a"
-    textColor: "#fca5a5"
-    rounded: "{rounded.lg}"
-    padding: "16px"
-  input-data:
-    backgroundColor: "{colors.bg-input}"
-    textColor: "{colors.ink-primary}"
-    rounded: "{rounded.md}"
-    padding: "10px 8px"
-  done-button-default:
-    backgroundColor: "transparent"
-    textColor: "transparent"
-    rounded: "{rounded.circle}"
-    size: "44px"
-  done-button-complete:
-    backgroundColor: "{colors.accent-done}"
-    textColor: "{colors.ink-primary}"
-    rounded: "{rounded.circle}"
-    size: "44px"
 ---
 
 # Design System: OVERLOAD
 
+The tokens live in `src/lib/theme.js` (`C` colors, `R` corners, `F` fonts). Components use them instead of hex literals.
+
 ## 1. Overview
 
-**Creative North Star: "The Competition Sheet"**
+**North star: "The Quiet Instrument."** OVERLOAD is used between sets, with tired hands and an elevated pulse. The interface stays calm and gets out of the way: dark, round, airy, and with color only when the data calls for it. It is still a precise tool (numbers in mono, large targets, no decoration), but it does not shout.
 
-OVERLOAD is a training log built like a powerlifting scoresheet. The interface takes its aesthetic cues from the precision instruments athletes actually trust — stopwatches, scoring tablets, weight plates. Everything is dark, dense, and direct. Bebas Neue stamps identity and volume like a scoreboard. DM Mono renders every datum with the flat authority of a measured result: no rendering ambiguity between 0 and O, no kerning that second-guesses a weight entry.
+Since December 2026 this replaces the earlier "Competition Sheet" style (bordered boxes, uppercase with letter-spacing, Bebas Neue). **Migration status:** the HOY screen (header, days, tabs, `ExerciseCard`, `RestTimer`, the bottom bar, the toast and the report summary) uses the new system. `ObjetivosTab`, `TargetRow`, `SessionPicker`, `AuthScreen`, the loading screen and `ProgressionChart` still use the earlier one and are pending.
 
-The palette is a near-black monolith. Color exists in exactly two registers: the neutral ink stack and a coded severity vocabulary for RIR and fatigue. A green done-button. A red border when failure fires twice. Nothing else earns a saturated value. The system's restraint is the point — when the accent-done green fires, it means something.
+**Key characteristics**
+- Layers are separated by tone, not by borders: canvas → surface (cards) → raised (fields, panels, buttons inside a card).
+- Rounded: three corner sizes and nothing more (22 / 14 / pill).
+- One color at a time: gray for information; green only for a completed set; RIR colors only on the selected value or as a dot; red only for real alerts.
+- DM Sans for text, DM Mono for numbers. Sentence case, no uppercase with letter-spacing.
+- Touch first: every target ≥ 44 px, numbers ≥ 15 px (inputs 16 px so iOS doesn't zoom).
 
-What this system explicitly rejects: the motivational pastel UX of MyFitnessPal and Hevy, where badge animations and gradient progress rings substitute for data. The SaaS dashboard template — Inter typeface, metric cards on white, sidebar icons — is the anti-reference. Every design decision starts from one question: does this serve the set log, or does it make the interface look like a productivity tool?
+## 2. Colors
 
-**Key Characteristics:**
-- Near-black monolith: five surface depths, zero decorative color
-- Bebas Neue (identity) + DM Mono (data): functional pairing with intentional contrast
-- Touch-first: all interactive elements ≥ 44×44px, spaced for single-hand use between sets
-- Flat layering: depth via background steps, borders as the only elevation signal
-- Aggressive state: RIR 0 fires red across the entire card border, not a subtle icon
+- **Canvas `#0c0c0d`**: app background.
+- **Surface `#161618`**: cards and large blocks (session notes, report, summary).
+- **Raised `#1f1f22`**: inputs, panels inside a card, secondary buttons, the RIR/fatigue track, the bottom bar.
+- **Raised-hi `#2a2a2e`**: an element on top of raised (options in the swap panel, the toast, the timer border).
+- **Ink `#f2f2f2` / Ink-2 `#bdbdc2` / Muted `#8a8a8f`**: primary text, secondary text, labels and support data. Muted gives 5:1 on surface. **Faint `#5c5c62`** is for decoration and placeholders only, never information.
+- **Done `#22c55e`** with **on-done `#08260f`**: the completed-set check, "✓ Completo", records.
+- **RIR**: 0 red, 1 orange, 2 yellow, 3 green, 4+ gray. Shown as a fill on the selected value and as an 8 px dot on compact sets and next to the average.
+- **Danger**: the card border when RIR 0 repeats (`#7f1d1d`), "Cerrar sesión", the timer warning. **Warning**: stagnation, editing a past session.
+- **Target `#3b82f6`**: used sparingly (links). The target in the card is now gray text.
 
-## 2. Colors: The Pit Palette
-
-A near-black system with one working accent and a severity vocabulary. The neutrals are achromatic; color appears only when the data demands it.
-
-### Primary
-- **Scoresheet White** (`#f0f0f0`): Primary ink. Exercise names, volume totals, inputs. Maximum contrast on all dark surfaces. Used for any text the user must read mid-set.
-- **Completion Green** (`#22c55e`): The only accent that fires on user action. Done-button fill, 100% progress bar, session timer when running. Its rarity is its meaning.
-
-### Secondary
-- **Target Blue** (`#3b82f6`): Objective display only — the target from last session. Never used for navigation or decoration. Reserved for the number the athlete is trying to beat.
-- **Warning Red** (`#ef4444`): RIR 0 (failure) and alarm states. Also used as the full card-border color when a RIR 0 has been recorded more than once in a session.
-
-### Tertiary
-- **Objective Orange** (`#f97316`): RIR 1 — target zone. One step from failure.
-- **Caution Yellow** (`#eab308`): RIR 2 — acceptable margin, still working.
-- **Undertrained Gray** (`#6b7280`): RIR 4+ — too easy, needs progression.
-
-### Neutral
-- **Pit Black** (`#0a0a0a`): Body canvas. Every session starts here.
-- **Equipment Gray** (`#111111`): Card and container surface. The slight lift from Pit Black defines grouping.
-- **Data Well** (`#0f0f0f`): Input backgrounds. Recessed from card surface — deeper than the card, shallower than nothing.
-- **Chalk Line** (`#1a1a1a`): Dividers, progress bar track. The separator between entries.
-- **Grip Border** (`#1e1e1e`): Default border. Defines component edges without competing with text.
-- **Annotation Gray** (`#888888`): Muted labels, secondary metadata, placeholder text.
-- **Disabled Gray** (`#555555`): Inactive controls, column headers, footer annotations.
-
-### Named Rules
-**The Monolith Rule.** The only saturated colors permitted are the semantic data vocabulary (RIR scale, done-state, target). No decorative use of any named color outside its defined semantic role. If a design decision requires a new accent, it means the semantic vocabulary is incomplete — extend it, don't decorate with it.
-
-**The No-Softening Rule.** Error states are aggressive by design. When RIR 0 fires twice, the entire card border turns `#7f1d1d` (deep red). The app does not soften bad training data with neutral warnings. The athlete needs to see it.
+**One-color rule.** If a row needs more than one saturated color, there's too much. The information goes in gray, and the color stays for the single thing that needs to stand out.
 
 ## 3. Typography
 
-**Display Font:** Bebas Neue, sans-serif (condensed all-caps grotesque)
-**Data / UI Font:** DM Mono, monospace (weights 300 / 400 / 500)
+- **DM Sans** 400/500 for all text: exercise name 17/500, day title 26/500, body 14–15, labels 12–13 in muted.
+- **DM Mono** for numbers: weight and reps (inputs and compact sets), volume, timer, percentages, summary tiles, the report text.
+- **Sentence case** everywhere ("Siguiente", "Agregar ejercicio", "Saltear"). Short day labels in title case ("Lun").
+- No Bebas Neue, no `letterSpacing` on labels, no `textTransform: uppercase`.
 
-**Character:** Bebas Neue is used exclusively for identity and large numeric display — the OVERLOAD wordmark, volume totals, the day heading. DM Mono carries everything else: all data entry, labels, buttons, notes. The contrast between a condensed display grotesque and a technical monospace is functional, not decorative. Monospace ensures numeric columns align without table markup and eliminates legibility ambiguity in the gym (0/O, 1/l, 6/b).
+## 4. Shape and depth
 
-### Hierarchy
-- **Display** (Bebas Neue, 400, 38px, lh 1, ls 5px): App wordmark and session volume total. Two uses only.
-- **Title** (DM Mono, 500, 22px, lh 1.2, ls 2px): Day name heading. Uppercase, functional section label.
-- **Body** (DM Mono, 400, 15px, lh 1.5): Notes, textarea content, general prose. Max line length 65ch on desktop.
-- **Label** (DM Mono, 400, 13px, ls 1px): Buttons, tab navigation, section headers, day selector pills. Always uppercase.
-- **Data** (DM Mono, 400, 16px, lh 1): Weight and reps inputs. Center-aligned. Never smaller than 16px — these are the numbers the athlete enters with one thumb.
-- **Micro** (DM Mono, 400, 11px, ls 1px): Footer annotations, column headers (PESO / REPS), RIR/Fatigue labels. Muted ink only.
-
-### Named Rules
-**The Mono Data Rule.** All numeric data entry and display uses DM Mono at ≥ 16px. Anything smaller loses legibility under gym lighting. The monospace columns are a feature, not a style choice — they let the athlete scan progression without table overhead.
-
-**The Bebas Ceiling.** Bebas Neue appears in exactly two contexts: the OVERLOAD wordmark and volume totals formatted as `[n]kg`. It is never used in form labels, button copy, navigation, or data. Using it in UI copy turns the interface into a gym poster.
-
-## 4. Elevation
-
-This system uses tonal layering exclusively. There are no shadows. Depth is communicated by three background steps and borders.
-
-**Surface stack (dark to light):**
-- Level 0 — Canvas: `#0a0a0a` (body)
-- Level 1 — Surface: `#111111` (cards, exercise containers)
-- Level 2 — Recess: `#0f0f0f` (inputs — slightly darker than the card they sit in)
-- Borders: `#1e1e1e` (default), `#333333` (subtle), `#7f1d1d` (error state)
-
-The RestTimer floats above level 0 as a fixed element. It uses `#111111` surface with a `#333333` border — same vocabulary as cards, differentiated by position only.
-
-### Named Rules
-**The Flat-By-Default Rule.** No `box-shadow` on any component. If a component needs to appear "above" others, it uses `position: fixed` with a border — not a shadow. Shadows read as soft and polished; this system is hard and precise.
+- **Corners:** card 22 px; control (inputs, panels, menu, summary tiles) 14 px; pill (day selector, tabs, RIR/fatigue track, buttons, bottom bar, toast) 999 px; circle for the check and the ⋯ button.
+- **No borders** for grouping or depth: tone only. Exceptions: the card's red border with repeated RIR 0, the timer border (raised-hi; red or green by state), a 1 px `line` separator inside menus, and the dashed "+ Agregar ejercicio".
+- **No shadows.** What floats (bottom bar, toast, timer, menus) does so through position and tone.
+- **Spacing:** cards with 18 px padding and 12 px between them; content with 14 px side margin.
 
 ## 5. Components
 
-### Buttons
+### Header
+"Overload" in DM Sans 18/500 and the volume in DM Mono. Below that: date ▾ (opens the session picker), duration (green while the stopwatch runs) and ⋯ (account and sign out). A thin pill-shaped progress bar: ink-2 while in progress, green at 100%.
 
-Tactile and direct. Every button gives transform feedback on `:active` (`scale(0.97)`). No hover color changes on touch devices (media-queried).
+### Day selector and tabs
+Days as a segmented pill control on surface: the active day is filled with ink and canvas text. Tabs (Hoy / Informe / Objetivos) as text, with the active one in ink, weight 500 and a 2 px underline.
 
-- **Shape:** Gently squared edges (8px radius)
-- **Primary** (white fill `#f0f0f0`, black text `#0a0a0a`, padding 12px 18px): Used for positive confirmation — AGREGAR, IMPORTAR, COPIAR. The only button that visually "pops" against the dark surface.
-- **Ghost** (transparent bg, `#cccccc` text, `#1e1e1e` border, same radius and padding): Day selector inactive state, SALIR, tab navigation. Disappears into the surface.
-- **Day selector active** (white fill, same as primary): The selected day. Inverts from ghost instantly — no animation.
-- **Session control** (idle: `#1a1a1a` bg, muted text; active: `#1a0a0a` bg, red-tinted text `#fca5a5`): Full-width. State shift communicates session running. Red tint on active is intentional — the session clock is running, don't ignore it.
-- **Dashed add-button** (`1px dashed #1e1e1e` border, transparent bg): + SERIE and + AGREGAR EJERCICIO. Lower visual weight than any other button; it's an option, not a call to action.
-- **Active state (all):** `transform: scale(0.97)`, `transition: transform 120ms ease-out`. `touch-action: manipulation` prevents double-tap zoom.
+### ExerciseCard
+- Surface, 22 px, 18 px padding, no border.
+- Header: name 17/500 with "· por lado / total" in muted. The data line is one line of muted text: "Objetivo 3 × 13 · 115 kg", RIR dot + average, volume in mono, "⇄ en lugar de X", and "⚠ RIR 0 repetido" in red.
+- Buttons: "⇄ Cambiar" (only when there are alternatives) and ⋯, both raised and pill-shaped.
+- Reference block (previous, suggestion, record, stagnation) on raised, 14 px.
+- **Compact set**: green check plus "115 × 12" in mono, then the RIR dot and "RIR 1 · F3" in muted.
+- **Open set**: check, weight and reps inputs (raised, 14 px, 48 px tall, mono 16), and a × in faint.
+- **RIR / fatigue**: one raised pill-shaped track per scale. The selected value is filled with its color, at weight 500. Label to the left ("RIR", "Fat").
+- **Folded card** (finished): a raised row with a ✓ in a circle, the summary in mono, and "Ver".
+- "+ Serie" as a raised pill button. "+ Nota" and "▸ Progreso" as text.
 
-### Cards / Containers
-
-- **ExerciseCard** — Corner style: 12px radius. Background: `#111111` (Equipment Gray). Border: `1px solid #1e1e1e` default; `1px solid #7f1d1d` when RIR 0 has fired more than once. Internal padding: 16px. No shadow.
-- **Nested well (last session, add-exercise form):** `#0d0d0d` background, 6px radius. Differentiated from card by darker background, not border.
-
-### Inputs / Fields
-
-- **Data input (weight, reps):** `#0f0f0f` background, `1px solid #1e1e1e` border, 6px radius, padding 10px 8px. DM Mono 16px, center-aligned. `type="number"` — numeric keyboard on mobile. No label inside the input — column headers (PESO / REPS) serve as persistent labels.
-- **Textarea (notes, targets):** Same surface and border as data input. DM Mono 14px, left-aligned. `resize: none` — height is controlled, not user-resizable.
-- **Focus:** No visible focus ring implemented (single-user app, mobile touch). For WCAG compliance when scaling to more users, add `outline: 2px solid #3b82f6` on `:focus-visible`.
-
-### RIR / Fatigue Pills (Signature Component)
-
-The RIR and Fatigue pill rows are the system's most distinctive component. They are a coded severity display masquerading as a rating UI.
-
-- **Layout:** one full-width row per scale, stacked (RIR above, FAT below), each row prefixed by a fixed 30px label. Side by side, five pills in half a card fall to ~25px wide — under the touch minimum. Full width they land at ~50px.
-- **Shape:** 6px radius, `flex: 1` width (five equal-width pills per row), `min-height: 44px`
-- **Unselected:** transparent bg, `#333` border, `#888` text (`#555` fails AA at 2.53:1 on the card surface)
-- **Selected:** filled with the semantic color for that value (RIR 0 = `#ef4444`, RIR 1 = `#f97316`, RIR 2 = `#eab308`, RIR 3 = `#22c55e`, RIR 4 = `#6b7280`); text `#0a0a0a`, except RIR 4 (`#6b7280`) which takes white. The fill colors are fixed; the text color is whichever of the two clears 4.5:1 — white on orange is 2.8:1 and on green 2.3:1, unreadable under gym lighting.
-- **Padding:** 0 top/bottom (height comes from `min-height`), 2px left/right. Font: DM Mono 13px.
-- **Active feedback:** `transform: scale(0.97)` via global button rule.
-
-### Done Button
-
-- **Shape:** 44×44px circle (50% radius)
-- **Default:** transparent bg, `2px solid #444` border, no content
-- **Complete:** `#22c55e` fill, `#0a0a0a` checkmark (18px), `2px solid #22c55e` border — punched out of the fill, the same inversion the active day uses. White on this green is 2.3:1.
-- **Transition:** `background 0.2s ease-out, border-color 0.2s ease-out, transform 120ms ease-out`
-- The 44px size is the minimum touch target for gym use. Do not reduce.
+### Check (done)
+A 44 px circle. Empty: a 2 px `#3a3a3e` border. Done: green fill with an on-done check.
 
 ### RestTimer
+A floating card at the top right, raised, 22 px, with a raised-hi border (red when ≤ 5 s, green when finished). A 72 px ring with the time in mono. "−15 s / +15 s" as raised-hi pills; "Saltear" as a primary pill (ink fill).
 
-Fixed top-right floating panel. Surfaces mid-rest without covering the set row.
+### Bottom bar
+A floating raised pill with a 12 px margin. Before the first set: the RIR and fatigue legend. During the session: "Siguiente" + exercise · set, and the % in a circle (tapping it goes to that card). At the end: series · volume and "✓ Completo" in green.
 
-- Background: `#111111`, border `1px solid #333333` (warning: `#ef4444`, done: `#22c55e`), radius 12px, no shadow — the border colour alone carries the state, per the flat-by-default rule.
-- Stacking: `z-index` comes from the semantic `Z` scale in `lib/constants.js` (`statusBar: 10`, `restTimer: 20`), never a loose 999.
-- SVG arc: 72×72px, radius 30px, strokeWidth 4px. Color tracks timer state. `transition: stroke-dashoffset 1s linear`.
-- Text in SVG: Bebas Neue 20px — one of the two permitted Bebas Neue uses (displaying a large number mid-session qualifies as volume display).
-- Dismiss behavior: pressing CERRAR or SALTEAR resets the timer completely (`total = 0`) and removes the panel.
+### Toast (undo)
+A raised-hi pill above the bottom bar, with the text and "Deshacer" in ink/500.
+
+### Report
+A summary on top (three surface tiles: volume with % vs the previous session, sets, duration; records, stagnated exercises and RIR 0 lists). Then the text for Claude in mono, on surface 22 px. "Copiar" as a primary pill.
 
 ### Routine editing (paste)
 
@@ -272,8 +136,8 @@ Overlay for reviewing or correcting past sessions. It hangs off the date in the 
 
 ### Records
 
-- Standing record renders in the reference block as `Récord: 82.5kg × 8 · 1RM 104kg` in `#888`
-- Beating it swaps the line to `★ RÉCORD: …` in `#22c55e` with the previous mark for contrast
+- Standing record renders in the reference block as `Récord: 82.5kg × 8 · 1RM 104kg` in muted
+- Beating it swaps the line to `★ Récord: …` in green (`C.done`) with the previous mark for contrast
 - Records are measured by estimated 1RM (Epley), never raw weight: 5×100 and 8×90 are not comparable by weight alone. The formula is not applied above 12 reps, where it overstates, nor at 1 rep, where the lift already is the max.
 - With no prior mark nothing is announced: everything would be a record in week one and the signal would stop meaning anything.
 
@@ -287,34 +151,19 @@ Sits under the record line in the reference block, in `#eab308`, and only when t
 
 The two readings call for opposite responses, which is the whole point of separating them. The wording states what the numbers show and stops; prescribing the training is not the app's job.
 
-### Navigation / Day Selector
-
-- Horizontal scroll row, no scrollbar
-- Each day: ghost button shape (8px radius, 10px/18px padding, DM Mono 13px uppercase, `letterSpacing: 1px`)
-- Active: inverts to white fill / black text
-- SALIR: ghost button, pinned right via `marginLeft: auto`
 
 ## 6. Do's and Don'ts
 
-### Do:
-- **Do** use DM Mono for all numeric data, labels, buttons, and form text. It is the only UI font.
-- **Do** use Bebas Neue exclusively for the OVERLOAD wordmark and volume totals (e.g. `4.320kg`). Two uses, no more.
-- **Do** keep all touch targets at ≥ 44×44px. The done button, RIR pills, and day selector are the critical ones.
-- **Do** use the RIR color vocabulary consistently: 0=red, 1=orange, 2=yellow, 3=green, 4+=gray. These are the only saturated colors permitted outside completion states.
-- **Do** use `border: 1px solid #1e1e1e` as the primary depth signal. No box-shadow on any component.
-- **Do** make error states aggressive: RIR 0 firing twice turns the entire card border `#7f1d1d`. The athlete needs to see it.
-- **Do** add `touch-action: manipulation` to all buttons to prevent double-tap zoom on mobile.
-- **Do** animate `transform` and `opacity` only — never `width`, `height`, or layout properties.
-- **Do** confirm actions with `scale(0.97)` on `:active`, `transition: transform 120ms ease-out`.
+### Do
+- Use `C`, `R`, `F` from `lib/theme.js`. A loose hex literal means a missing token.
+- Keep every touch target ≥ 44 px (check, RIR/fatigue, days, ⋯).
+- Use DM Mono for every number shown or typed.
+- Separate by tone and space before adding a border.
+- Animate only `transform` and `opacity`; `scale(0.97)` on `:active`.
 
-### Don't:
-- **Don't** use `box-shadow` on any component. The system is flat by design — a shadow reads as soft; this system is hard.
-- **Don't** use MyFitnessPal-style colorful cards, muscle icons, achievement badges, or motivational copy. The anti-reference by name.
-- **Don't** use SaaS dashboard patterns: sidebar navigation, Inter/Poppins typeface, metric card grids on white or near-white backgrounds.
-- **Don't** use `border: 1px solid X` and `box-shadow` together on the same element. Pick one.
-- **Don't** use `border-radius` greater than 12px on cards or containers. 12px is the ceiling for this system.
-- **Don't** use Bebas Neue in buttons, form labels, inputs, or navigation text. It becomes a gym poster.
-- **Don't** introduce a new accent color without a defined semantic role. Color is earned, not decorative.
-- **Don't** animate anything on keyboard-initiated actions or actions the user repeats more than 10× per session.
-- **Don't** use `transition: all` — specify exact properties (`transform`, `background`, `border-color`, `opacity`).
-- **Don't** decorate inactive states with saturated color. Ghost buttons are `#cccccc` text on transparent — nothing more.
+### Don't
+- Don't use uppercase with letter-spacing, Bebas Neue, or `box-shadow`.
+- Don't use more than one saturated color in the same row of information.
+- Don't use corners outside 22 / 14 / pill / circle.
+- Don't copy MyFitnessPal or Hevy: no badges, illustrations, colorful gradients, or motivational copy.
+- Don't use `transition: all`.

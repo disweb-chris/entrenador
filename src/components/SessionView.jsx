@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { DAYS, getDateKey, getTodayDayKey, getNextDayKey, sortedExercises, makeEmptySet, Z } from "../lib/constants";
 import { withDefaults, seedRoutine, sessionExercisesFromRoutine, findRoutineEntry, switchVariant, moveToVariant, syncSessionExercises, sameExercise } from "../lib/routine";
 import { saveSession, getSession, getLastSession, getTargets, overwriteTargets, getRecentSessions, exerciseHistoryFrom, setUserProfile, getRoutine, saveRoutine } from "../lib/db";
+import { C, R, F, FONTS_URL } from "../lib/theme";
 import { generateReport, getWeekKey, sessionSpanSeconds, formatSpan, reportSummary } from "../lib/report";
 import { useRestTimer, useSessionTimer } from "../hooks/useTimer";
 import { useWakeLock } from "../hooks/useWakeLock";
@@ -603,13 +604,15 @@ export default function SessionView({ user, profile, onSignOut }) {
 
   return (
     <div style={{
-      minHeight: "100vh", background: "#0a0a0a", color: "#f0f0f0",
-      fontFamily: "'DM Mono', monospace", fontSize: "15px", paddingBottom: "90px",
+      minHeight: "100vh", background: C.canvas, color: C.ink,
+      fontFamily: F.sans, fontSize: "15px", paddingBottom: "110px",
     }}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Bebas+Neue&display=swap');
+        @import url('${FONTS_URL}');
+        body { background: ${C.canvas}; }
+        input::placeholder, textarea::placeholder { color: ${C.faint}; }
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-thumb { background: #222; }
+        ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-thumb { background: ${C.raised}; border-radius: 4px; }
         input, textarea { box-sizing: border-box; }
         button { touch-action: manipulation; transition: transform 120ms ease-out; }
         button:active { transform: scale(0.97); }
@@ -633,20 +636,21 @@ export default function SessionView({ user, profile, onSignOut }) {
       )}
 
       {/* HEADER */}
-      <div style={{ padding: "18px 18px 14px", borderBottom: "1px solid #1a1a1a" }}>
+      <div style={{ padding: "18px 18px 12px" }}>
         {/* El wordmark cede tamaño al dato: a 38px no entraba junto al volumen
             en pantallas de 320px, y competía con las cifras que son el contenido. */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "12px" }}>
-          <div style={{ fontFamily: "'Bebas Neue'", fontSize: "26px", letterSpacing: "4px", lineHeight: 1, flexShrink: 0 }}>OVERLOAD</div>
-          <div style={{ fontFamily: "'Bebas Neue'", fontSize: "28px", lineHeight: 1, color: stats.totalVol > 0 ? "#f0f0f0" : "#888" }}>
-            {stats.totalVol > 0 ? `${stats.totalVol.toLocaleString()}kg` : "—"}
+          <div style={{ fontSize: "18px", fontWeight: 500, letterSpacing: "0.3px", lineHeight: 1, flexShrink: 0 }}>Overload</div>
+          <div style={{ fontFamily: F.mono, fontSize: "20px", lineHeight: 1, color: stats.totalVol > 0 ? C.ink : C.muted }}>
+            {stats.totalVol > 0 ? stats.totalVol.toLocaleString() : "—"}
+            {stats.totalVol > 0 && <span style={{ fontSize: "13px", color: C.muted }}> kg</span>}
           </div>
         </div>
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", marginTop: "2px" }}>
           {/* La fecha no se trunca: en una app de un solo usuario dice más que el
               nombre, y en 320px sólo entra uno de los dos. */}
-          <div style={{ color: "#888", fontSize: "13px", letterSpacing: "1px", display: "flex", alignItems: "center", gap: "6px", minWidth: 0 }}>
+          <div style={{ color: C.muted, fontSize: "14px", display: "flex", alignItems: "center", gap: "6px", minWidth: 0 }}>
             {/* Revisar o corregir una sesión anterior es navegar entre sesiones,
                 no otra vista de la actual: por eso cuelga de la fecha y no de
                 la fila de HOY / INFORME / OBJETIVOS. */}
@@ -654,15 +658,15 @@ export default function SessionView({ user, profile, onSignOut }) {
               aria-haspopup="dialog"
               style={{
                 background: "transparent", border: "none", cursor: "pointer",
-                color: isPastSession ? "#eab308" : "#888",
-                fontFamily: "'DM Mono'", fontSize: "13px", letterSpacing: "1px",
+                color: isPastSession ? C.warning : C.muted,
+                fontFamily: F.sans, fontSize: "14px",
                 minHeight: "44px", padding: "0 2px", flexShrink: 0,
               }}>
               {activeDateKey} ▾
             </button>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "10px", flexShrink: 0 }}>
-            <span style={{ fontSize: "13px", color: sessionTimer.running ? "#22c55e" : "#888", letterSpacing: "0.5px" }}>
+            <span style={{ fontSize: "14px", color: sessionTimer.running ? C.done : C.muted }}>
               {sessionTimer.running ? `⏱ ${sessionTimer.formatted}` : spanSeconds ? `⏱ ${formatSpan(spanSeconds)}` : "sin iniciar"}
             </span>
             {/* La cuenta va en un menú: el mail ocupaba media fila en cada
@@ -672,9 +676,9 @@ export default function SessionView({ user, profile, onSignOut }) {
                 aria-expanded={showAccount}
                 aria-label="Cuenta"
                 style={{
-                  background: showAccount ? "#1a1a1a" : "transparent", border: "none", color: "#888",
-                  fontFamily: "'DM Mono'", fontSize: "18px", cursor: "pointer",
-                  minHeight: "44px", minWidth: "44px", borderRadius: "6px", padding: 0,
+                  background: showAccount ? C.raisedHi : C.surface, border: "none", color: C.ink2,
+                  fontFamily: F.sans, fontSize: "18px", cursor: "pointer",
+                  minHeight: "44px", minWidth: "44px", borderRadius: R.pill, padding: 0,
                 }}>
                 ⋯
               </button>
@@ -684,17 +688,17 @@ export default function SessionView({ user, profile, onSignOut }) {
                     style={{ position: "fixed", inset: 0, zIndex: Z.picker - 1 }} />
                   <div style={{
                     position: "absolute", right: 0, top: "48px", zIndex: Z.picker, minWidth: "220px",
-                    background: "#111", border: "1px solid #333", borderRadius: "10px", padding: "6px 14px",
+                    background: C.raised, border: `1px solid ${C.line}`, borderRadius: R.ctl, padding: "6px 16px",
                   }}>
-                    <div style={{ fontSize: "12px", color: "#888", padding: "10px 0", borderBottom: "1px solid #1a1a1a", overflowWrap: "anywhere" }}>
-                      {profile?.name && <div style={{ color: "#ccc", marginBottom: "2px" }}>{profile.name}</div>}
+                    <div style={{ fontSize: "13px", color: C.muted, padding: "12px 0", borderBottom: `1px solid ${C.line}`, overflowWrap: "anywhere" }}>
+                      {profile?.name && <div style={{ color: C.ink2, marginBottom: "2px" }}>{profile.name}</div>}
                       {user.email}
                     </div>
                     <button onClick={() => { setShowAccount(false); onSignOut(); }}
                       style={{
                         display: "block", width: "100%", minHeight: "48px", textAlign: "left",
-                        background: "transparent", border: "none", color: "#fca5a5",
-                        fontFamily: "'DM Mono'", fontSize: "14px", cursor: "pointer", padding: 0,
+                        background: "transparent", border: "none", color: C.dangerSoft,
+                        fontFamily: F.sans, fontSize: "15px", cursor: "pointer", padding: 0,
                       }}>
                       Cerrar sesión
                     </button>
@@ -707,15 +711,15 @@ export default function SessionView({ user, profile, onSignOut }) {
 
         <div style={{ marginTop: "14px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-            <span style={{ color: "#888", fontSize: "12px", letterSpacing: "2px" }}>PROGRESO</span>
-            <span style={{ color: stats.pct === 100 ? "#22c55e" : "#ccc", fontSize: "13px" }}>
+            <span style={{ color: C.muted, fontSize: "13px" }}>Progreso</span>
+            <span style={{ color: stats.pct === 100 ? C.done : C.ink2, fontSize: "13px", fontFamily: F.mono }}>
               {loading ? "…" : `${stats.doneSets}/${stats.totalSets} · ${stats.pct}%`}
             </span>
           </div>
-          <div style={{ height: "5px", background: "#1a1a1a", borderRadius: "3px", overflow: "hidden" }}>
+          <div style={{ height: "6px", background: C.surface, borderRadius: R.pill, overflow: "hidden" }}>
             <div style={{
-              height: "100%", borderRadius: "3px",
-              background: stats.pct === 100 ? "#22c55e" : "linear-gradient(90deg,#3b82f6,#22c55e)",
+              height: "100%", borderRadius: R.pill,
+              background: stats.pct === 100 ? C.done : C.ink2,
               width: "100%",
               transform: `scaleX(${stats.pct / 100})`,
               transformOrigin: "left center",
@@ -726,20 +730,19 @@ export default function SessionView({ user, profile, onSignOut }) {
       </div>
 
       {/* DAY SELECTOR */}
-      <div style={{ padding: "8px 18px", display: "flex", gap: "8px", overflowX: "auto", borderBottom: "1px solid #1a1a1a" }}>
+      <div style={{ margin: "4px 18px 0", display: "flex", gap: "2px", background: C.surface, borderRadius: R.pill, padding: "3px" }}>
         {DAYS.map(d => (
           <button key={d.key}
             onClick={() => { setActiveDay(d.key); setViewDate(null); setAutoSelected(false); setView("session"); }}
             style={{
-              padding: "0 14px", minHeight: "44px", borderRadius: "6px", border: "1px solid",
-              borderColor: activeDay === d.key ? "#f0f0f0" : "#1e1e1e",
-              background: activeDay === d.key ? "#f0f0f0" : "transparent",
-              color: activeDay === d.key ? "#0a0a0a" : "#ccc",
-              fontFamily: "'DM Mono'", fontSize: "13px", letterSpacing: "1px",
-              cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0,
+              flex: 1, minWidth: 0, padding: 0, minHeight: "44px", borderRadius: R.pill, border: "none",
+              background: activeDay === d.key ? C.ink : "transparent",
+              color: activeDay === d.key ? C.canvas : C.muted,
+              fontFamily: F.sans, fontSize: "14px", fontWeight: activeDay === d.key ? 500 : 400,
+              cursor: "pointer", whiteSpace: "nowrap",
             }}
             aria-current={activeDay === d.key ? "true" : undefined}>
-            {d.label}
+            {d.label.charAt(0) + d.label.slice(1).toLowerCase()}
           </button>
         ))}
       </div>
@@ -749,64 +752,64 @@ export default function SessionView({ user, profile, onSignOut }) {
       {isPastSession && (
         <div style={{
           display: "flex", justifyContent: "space-between", alignItems: "center",
-          gap: "12px", padding: "0 18px", background: "#111",
-          borderBottom: "1px solid #1a1a1a",
+          gap: "12px", padding: "0 6px 0 16px", background: "#211d0c",
+          margin: "10px 18px 0", borderRadius: R.ctl,
         }}>
-          <span style={{ color: "#eab308", fontSize: "12px", letterSpacing: "1px" }}>
-            EDITANDO UNA SESIÓN ANTERIOR
+          <span style={{ color: C.warning, fontSize: "13px" }}>
+            Editando una sesión anterior
           </span>
           <button onClick={() => { setViewDate(null); setAutoSelected(false); }}
             style={{
-              background: "transparent", border: "none", color: "#eab308",
-              fontFamily: "'DM Mono'", fontSize: "12px", letterSpacing: "1px",
-              cursor: "pointer", minHeight: "44px", padding: "0 2px",
+              background: "transparent", border: "none", color: C.warning,
+              fontFamily: F.sans, fontSize: "13px", fontWeight: 500,
+              cursor: "pointer", minHeight: "44px", padding: "0 10px",
             }}>
-            VOLVER A HOY →
+            Volver a hoy →
           </button>
         </div>
       )}
 
       {/* DAY TITLE */}
-      <div style={{ padding: "14px 18px 8px", display: "flex", alignItems: "baseline", gap: "10px", flexWrap: "wrap" }}>
-        <span style={{ fontFamily: "'DM Mono', monospace", fontWeight: 500, fontSize: "22px", letterSpacing: "2px" }}>{dayInfo?.full}</span>
-        <span style={{ color: "#888", fontSize: "13px", letterSpacing: "1px" }}>
-          {(routine?.[activeDay]?.foco || dayInfo?.focus || "").toUpperCase()}
+      <div style={{ padding: "18px 18px 10px", display: "flex", alignItems: "baseline", gap: "4px 10px", flexWrap: "wrap" }}>
+        <span style={{ fontWeight: 500, fontSize: "26px", lineHeight: 1.15 }}>{dayInfo?.full}</span>
+        <span style={{ color: C.muted, fontSize: "14px" }}>
+          {routine?.[activeDay]?.foco || dayInfo?.focus || ""}
         </span>
         {/* Abrir en una sesión que no es la del calendario sin decir por qué
             sería confuso: el sistema dice en qué estado está. */}
         {autoSelected && activeDay !== getTodayDayKey() && (
-          <span style={{ color: "#888", fontSize: "12px", letterSpacing: "1px" }}>· TE TOCA ESTA</span>
+          <span style={{ color: C.muted, fontSize: "13px" }}>· Te toca esta</span>
         )}
       </div>
 
       {/* VIEW TABS — fila propia: compartiendo línea con el título del día se
           superponían a 393px, el ancho de teléfono más común. */}
-      <div style={{ padding: "0 18px", display: "flex", borderBottom: "1px solid #1a1a1a" }}>
+      <div style={{ padding: "0 18px", display: "flex", gap: "18px" }}>
         {["session", "report", "targets"].map(v => (
           <button key={v}
             onClick={() => { if (v === "report") buildReport(); else setView(v); }}
             style={{
-              flex: 1, minHeight: "44px", background: "transparent", border: "none",
-              fontFamily: "'DM Mono'", fontSize: "13px", letterSpacing: "1px",
-              textTransform: "uppercase", cursor: "pointer",
-              color: view === v ? "#f0f0f0" : "#888",
-              boxShadow: view === v ? "inset 0 -2px 0 #f0f0f0" : "none",
+              minHeight: "44px", background: "transparent", border: "none", padding: 0,
+              fontFamily: F.sans, fontSize: "15px", fontWeight: view === v ? 500 : 400,
+              cursor: "pointer",
+              color: view === v ? C.ink : C.muted,
+              boxShadow: view === v ? `inset 0 -2px 0 ${C.ink}` : "none",
             }}
             aria-current={view === v ? "page" : undefined}>
-            {v === "session" ? "HOY" : v === "report" ? "INFORME" : "OBJETIVOS"}
+            {v === "session" ? "Hoy" : v === "report" ? "Informe" : "Objetivos"}
           </button>
         ))}
       </div>
 
       {/* CONTENT */}
-      <div style={{ padding: "8px 18px" }}>
+      <div style={{ padding: "12px 14px" }}>
         {!activeDay ? (
           <div style={{ textAlign: "center", padding: "60px 20px" }}>
-            <div className="day-nudge" style={{ color: "#444", fontSize: "20px", marginBottom: "10px" }}>↑</div>
-            <div style={{ color: "#555", letterSpacing: "2px", fontSize: "14px" }}>SELECCIONÁ UN DÍA</div>
+            <div className="day-nudge" style={{ color: C.faint, fontSize: "20px", marginBottom: "10px" }}>↑</div>
+            <div style={{ color: C.muted, fontSize: "15px" }}>Elegí un día</div>
           </div>
         ) : loading ? (
-          <div style={{ textAlign: "center", padding: "60px", color: "#555", letterSpacing: "3px", fontSize: "14px" }}>CARGANDO...</div>
+          <div style={{ textAlign: "center", padding: "60px", color: C.muted, fontSize: "15px" }}>Cargando…</div>
         ) : view === "session" ? (
           <>
 
@@ -859,15 +862,15 @@ export default function SessionView({ user, profile, onSignOut }) {
               }}
               rows={2}
               style={{
-                width: "100%", marginBottom: "12px", background: "#0f0f0f",
-                border: "1px solid #1a1a1a", color: "#ccc", padding: "12px 14px",
-                borderRadius: "8px", fontFamily: "'DM Mono'", fontSize: "16px",
+                width: "100%", marginBottom: "12px", background: C.surface,
+                border: "none", color: C.ink2, padding: "16px 18px",
+                borderRadius: R.card, fontFamily: F.sans, fontSize: "16px",
                 minHeight: "44px", resize: "none", outline: "none",
               }}
             />
 
             {showAddExercise ? (
-              <div style={{ background: "#111", border: "1px solid #1e1e1e", borderRadius: "12px", padding: "16px", marginBottom: "10px" }}>
+              <div style={{ background: C.surface, borderRadius: R.card, padding: "18px", marginBottom: "12px" }}>
                 <input
                   placeholder="Nombre del ejercicio"
                   value={newExName}
@@ -882,25 +885,25 @@ export default function SessionView({ user, profile, onSignOut }) {
                       onClick={() => setNewExType(t)}
                       style={{
                         flex: 1, padding: "12px 8px", border: "1px solid",
-                        borderColor: newExType === t ? "#f0f0f0" : "#333",
-                        background: newExType === t ? "#f0f0f0" : "transparent",
-                        color: newExType === t ? "#0a0a0a" : "#ccc",
-                        fontFamily: "'DM Mono'", fontSize: "12px", borderRadius: "6px", cursor: "pointer",
-                        letterSpacing: "1px",
+                        borderColor: "transparent",
+                        background: newExType === t ? C.ink : C.raised,
+                        color: newExType === t ? C.canvas : C.ink2,
+                        fontFamily: F.sans, fontSize: "14px", borderRadius: R.pill, cursor: "pointer",
+                        minHeight: "44px",
                       }}>
-                      {t === "compound" ? "COMPUESTO (90s)" : "AISLAMIENTO (60s)"}
+                      {t === "compound" ? "Compuesto · 90 s" : "Aislamiento · 60 s"}
                     </button>
                   ))}
                 </div>
                 <div style={{ display: "flex", gap: "8px" }}>
-                  <button onClick={addExercise} style={{ ...actionBtn, flex: 1, background: "#f0f0f0", color: "#0a0a0a" }}>AGREGAR</button>
-                  <button onClick={() => setShowAddExercise(false)} style={{ ...actionBtn, padding: "12px 16px", border: "1px solid #333", color: "#ccc" }}>✕</button>
+                  <button onClick={addExercise} style={{ ...actionBtn, flex: 1, background: C.ink, color: C.canvas, fontWeight: 500 }}>Agregar</button>
+                  <button onClick={() => setShowAddExercise(false)} style={{ ...actionBtn, padding: "14px 18px", background: C.raised, color: C.ink2 }} aria-label="Cancelar">✕</button>
                 </div>
               </div>
             ) : (
               <button onClick={() => setShowAddExercise(true)}
-                style={{ background: "transparent", border: "1px dashed #1e1e1e", color: "#888", borderRadius: "8px", padding: "16px", width: "100%", marginBottom: "10px", fontFamily: "'DM Mono'", fontSize: "14px", letterSpacing: "1px", cursor: "pointer" }}>
-                + AGREGAR EJERCICIO
+                style={{ background: "transparent", border: `1.5px dashed ${C.raisedHi}`, color: C.muted, borderRadius: R.card, padding: "16px", minHeight: "56px", width: "100%", marginBottom: "12px", fontFamily: F.sans, fontSize: "15px", cursor: "pointer" }}>
+                + Agregar ejercicio
               </button>
             )}
 
@@ -908,21 +911,21 @@ export default function SessionView({ user, profile, onSignOut }) {
               onClick={sessionTimer.running ? sessionTimer.stopSession : sessionTimer.startSession}
               style={{
                 ...actionBtn, width: "100%", marginBottom: "10px",
-                border: `1px solid ${sessionTimer.running ? "#7f1d1d" : "#222"}`,
-                background: sessionTimer.running ? "#1a0a0a" : "#1a1a1a",
-                color: sessionTimer.running ? "#fca5a5" : "#ccc",
+                border: "none",
+                background: sessionTimer.running ? C.dangerSurface : C.surface,
+                color: sessionTimer.running ? C.dangerSoft : C.ink2,
                 padding: "16px",
               }}>
-              {sessionTimer.running ? `■ FINALIZAR SESIÓN · ${sessionTimer.formatted}` : "▶ INICIAR SESIÓN"}
+              {sessionTimer.running ? `■ Finalizar sesión · ${sessionTimer.formatted}` : "▶ Iniciar sesión"}
             </button>
           </>
         ) : view === "report" ? (
           <div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px" }}>
-              <span style={{ fontSize: "13px", color: "#ccc", letterSpacing: "1px" }}>INFORME</span>
+              <span style={{ fontSize: "15px", color: C.ink2 }}>Informe</span>
               <button onClick={copyReport}
-                style={{ ...actionBtn, background: copied ? "#22c55e" : "#f0f0f0", color: "#0a0a0a", minHeight: "44px", padding: "0 22px" }}>
-                {copied ? "✓ COPIADO" : "COPIAR"}
+                style={{ ...actionBtn, background: copied ? C.done : C.ink, color: copied ? C.onDone : C.canvas, fontWeight: 500, minHeight: "44px", padding: "0 22px" }}>
+                {copied ? "✓ Copiado" : "Copiar"}
               </button>
             </div>
             <ReportSummary
@@ -930,8 +933,8 @@ export default function SessionView({ user, profile, onSignOut }) {
               duration={sessionTimer.running ? sessionTimer.formatted : spanSeconds ? formatSpan(spanSeconds) : null}
             />
             <pre style={{
-              background: "#0f0f0f", border: "1px solid #1e1e1e", borderRadius: "8px",
-              padding: "16px", fontSize: "13px", color: "#ccc", whiteSpace: "pre-wrap",
+              background: C.surface, border: "none", borderRadius: R.card,
+              padding: "18px", fontSize: "13px", color: C.ink2, whiteSpace: "pre-wrap", fontFamily: F.mono,
               lineHeight: "1.7", overflowX: "auto",
             }}>
               {reportText}
@@ -955,21 +958,21 @@ export default function SessionView({ user, profile, onSignOut }) {
       {toast && view === "session" && (
         <div key={toast.id} role="status" aria-live="polite" style={{
           position: "fixed", left: "12px", right: "12px", zIndex: Z.toast,
-          bottom: "calc(60px + env(safe-area-inset-bottom, 0px))",
+          bottom: "calc(78px + env(safe-area-inset-bottom, 0px))",
           maxWidth: "560px", margin: "0 auto",
-          background: "#1a1a1a", border: "1px solid #333", borderRadius: "10px",
-          padding: "4px 4px 4px 14px", display: "flex", alignItems: "center", gap: "10px",
-          fontFamily: "'DM Mono'", fontSize: "13px", color: "#f0f0f0",
+          background: C.raisedHi, border: "none", borderRadius: R.pill,
+          padding: "4px 4px 4px 18px", display: "flex", alignItems: "center", gap: "10px",
+          fontFamily: F.sans, fontSize: "14px", color: C.ink,
         }}>
           <span style={{ flex: 1, minWidth: 0, lineHeight: 1.4 }}>{toast.text}</span>
           {toast.undo && (
             <button onClick={() => { toast.undo(); setToast(null); }}
               style={{
                 minHeight: "44px", padding: "0 14px", border: "none", borderRadius: "8px",
-                background: "transparent", color: "#3b82f6", fontFamily: "'DM Mono'",
-                fontSize: "13px", letterSpacing: "1px", cursor: "pointer", flexShrink: 0,
+                background: "transparent", color: C.ink, fontFamily: F.sans, fontWeight: 500,
+                fontSize: "14px", cursor: "pointer", flexShrink: 0, borderRadius: R.pill,
               }}>
-              DESHACER
+              Deshacer
             </button>
           )}
         </div>
@@ -979,16 +982,20 @@ export default function SessionView({ user, profile, onSignOut }) {
           onboarding de las escalas RIR/fatiga. Apenas hay una serie registrada
           la escala ya se aprendió, y el espacio pasa al estado real de la sesión. */}
       {view === "session" && (
+        // Píldora flotante: se separa del contenido por tono y aire, sin una
+        // franja pegada al borde de la pantalla.
         <div style={{
-          position: "fixed", bottom: 0, left: 0, right: 0, zIndex: Z.statusBar,
-          padding: "10px 18px calc(10px + env(safe-area-inset-bottom, 0px))",
-          background: "#0a0a0a", borderTop: "1px solid #1a1a1a",
+          position: "fixed", left: "12px", right: "12px", zIndex: Z.statusBar,
+          bottom: "calc(12px + env(safe-area-inset-bottom, 0px))",
+          maxWidth: "560px", margin: "0 auto",
+          padding: "6px 8px 6px 20px", minHeight: "56px",
+          background: C.raised, borderRadius: R.pill,
           display: "flex", justifyContent: "space-between", alignItems: "center",
-          gap: "12px", flexWrap: "wrap",
+          gap: "12px",
         }}>
           {stats.doneSets === 0 ? (
-            <span style={{ fontSize: "12px", color: "#888", letterSpacing: "0.5px" }}>
-              RIR 0=FALLO · 4+=FÁCIL &nbsp;·&nbsp; FATIGA 1=FRESCO · 5=LÍMITE
+            <span style={{ fontSize: "12px", color: C.muted, lineHeight: 1.4, padding: "4px 0" }}>
+              RIR 0 = fallo · 4+ = fácil · Fatiga 1 = fresco · 5 = al límite
             </span>
           ) : nextUp ? (
             // Qué sigue, a un toque: lleva la pantalla a esa tarjeta.
@@ -996,26 +1003,31 @@ export default function SessionView({ user, profile, onSignOut }) {
               style={{
                 flex: 1, minWidth: 0, minHeight: "44px", display: "flex", alignItems: "center", gap: "10px",
                 background: "transparent", border: "none", padding: 0, cursor: "pointer", textAlign: "left",
-                fontFamily: "'DM Mono'", color: "#f0f0f0",
+                fontFamily: F.sans, color: C.ink,
               }}>
               <span style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ display: "block", fontSize: "10px", color: "#888", letterSpacing: "1.5px" }}>SIGUIENTE</span>
-                <span style={{ display: "block", fontSize: "13px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                <span style={{ display: "block", fontSize: "12px", color: C.muted }}>Siguiente</span>
+                <span style={{ display: "block", fontSize: "14px", fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {nextUp.name} · serie {nextUp.setNo}/{nextUp.total}
                 </span>
               </span>
-              <span style={{ fontSize: "12px", color: "#888", flexShrink: 0 }}>{stats.pct}% ↓</span>
+              <span style={{
+                flexShrink: 0, minWidth: "44px", height: "44px", borderRadius: R.pill, background: C.raisedHi,
+                display: "inline-flex", alignItems: "center", justifyContent: "center",
+                fontFamily: F.mono, fontSize: "13px", color: C.ink2, padding: "0 10px",
+              }}>{stats.pct}%</span>
             </button>
           ) : (
             <>
-              <span style={{ fontSize: "12px", color: "#888", letterSpacing: "0.5px" }}>
-                {stats.doneSets}/{stats.totalSets} series · {stats.totalVol.toLocaleString()}kg
+              <span style={{ fontSize: "13px", color: C.muted }}>
+                {stats.doneSets}/{stats.totalSets} series · <span style={{ fontFamily: F.mono }}>{stats.totalVol.toLocaleString()}</span> kg
               </span>
               <span style={{
-                fontSize: "12px", letterSpacing: "0.5px",
-                color: stats.pct === 100 ? "#22c55e" : "#888",
+                fontSize: "13px", fontWeight: 500, padding: "10px 14px", borderRadius: R.pill,
+                background: stats.pct === 100 ? C.done : C.raisedHi,
+                color: stats.pct === 100 ? C.onDone : C.ink2,
               }}>
-                {stats.pct === 100 ? "✓ COMPLETO" : `${stats.pct}%`}
+                {stats.pct === 100 ? "✓ Completo" : `${stats.pct}%`}
               </span>
             </>
           )}
@@ -1026,44 +1038,44 @@ export default function SessionView({ user, profile, onSignOut }) {
 }
 
 const inputBase = {
-  background: "#0f0f0f", border: "1px solid #1e1e1e", color: "#ccc",
-  padding: "12px 14px", borderRadius: "8px", fontFamily: "'DM Mono'",
-  fontSize: "14px", outline: "none",
+  background: C.raised, border: "none", color: C.ink,
+  padding: "14px 16px", borderRadius: R.ctl, fontFamily: F.sans,
+  fontSize: "16px", outline: "none",
 };
 
 const actionBtn = {
-  border: "none", borderRadius: "8px", padding: "12px 18px",
-  fontFamily: "'DM Mono'", fontSize: "13px", letterSpacing: "1px",
+  border: "none", borderRadius: R.pill, padding: "14px 20px",
+  fontFamily: F.sans, fontSize: "15px",
   cursor: "pointer", background: "transparent",
 };
 
 // Resumen del informe: lo que importa de la sesión, antes del texto largo.
 function ReportSummary({ summary, duration }) {
   const { volume, deltaPct, doneSets, totalSets, records, stagnated, toFailure } = summary;
-  const tile = (label, value, color = "#f0f0f0", sub) => (
-    <div style={{ background: "#111", border: "1px solid #1e1e1e", borderRadius: "8px", padding: "10px 12px", minWidth: 0 }}>
-      <div style={{ fontSize: "10px", color: "#888", letterSpacing: "1.5px" }}>{label}</div>
-      <div style={{ fontFamily: "'Bebas Neue'", fontSize: "26px", lineHeight: 1.1, color }}>{value}</div>
-      {sub && <div style={{ fontSize: "11px", color: "#888" }}>{sub}</div>}
+  const tile = (label, value, color = C.ink, sub) => (
+    <div style={{ background: C.surface, borderRadius: R.ctl, padding: "12px 14px", minWidth: 0 }}>
+      <div style={{ fontSize: "12px", color: C.muted }}>{label}</div>
+      <div style={{ fontFamily: F.mono, fontSize: "20px", lineHeight: 1.3, color, overflow: "hidden", textOverflow: "ellipsis" }}>{value}</div>
+      {sub && <div style={{ fontSize: "12px", color: C.muted }}>{sub}</div>}
     </div>
   );
   const list = (icon, color, title, names) => names.length > 0 && (
     <div style={{ fontSize: "13px", lineHeight: 1.6, marginBottom: "6px" }}>
       <span style={{ color }}>{icon} {title}:</span>{" "}
-      <span style={{ color: "#ccc" }}>{names.join(", ")}</span>
+      <span style={{ color: C.ink2 }}>{names.join(", ")}</span>
     </div>
   );
   return (
     <div style={{ marginBottom: "14px" }}>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "8px", marginBottom: "10px" }}>
-        {tile("VOLUMEN", `${volume.toLocaleString()}kg`, "#f0f0f0",
-          deltaPct == null ? "sin sesión anterior" : `${deltaPct > 0 ? "+" : ""}${deltaPct}% vs anterior`)}
-        {tile("SERIES", `${doneSets}/${totalSets}`, doneSets === totalSets && totalSets > 0 ? "#22c55e" : "#f0f0f0")}
-        {tile("DURACIÓN", duration || "—")}
+        {tile("Volumen", volume.toLocaleString(), C.ink,
+          deltaPct == null ? "kg · sin anterior" : `kg · ${deltaPct > 0 ? "+" : ""}${deltaPct}% vs anterior`)}
+        {tile("Series", `${doneSets}/${totalSets}`, doneSets === totalSets && totalSets > 0 ? C.done : C.ink)}
+        {tile("Duración", duration || "—")}
       </div>
-      {list("★", "#22c55e", records.length === 1 ? "Récord" : "Récords", records)}
-      {list("⚠", "#eab308", "Estancados", stagnated)}
-      {list("⚠", "#fca5a5", "Al fallo (RIR 0)", toFailure)}
+      {list("★", C.done, records.length === 1 ? "Récord" : "Récords", records)}
+      {list("⚠", C.warning, "Estancados", stagnated)}
+      {list("⚠", C.dangerSoft, "Al fallo (RIR 0)", toFailure)}
     </div>
   );
 }

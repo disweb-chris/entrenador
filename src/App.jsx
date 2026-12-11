@@ -31,7 +31,7 @@ export default function App() {
   if (user === undefined || (user && profile === undefined)) {
     return (
       <div style={{
-        minHeight: "100vh", background: "#0a0a0a", display: "flex",
+        minHeight: "100vh", background: "#0c0c0d", display: "flex",
         alignItems: "center", justifyContent: "center",
         fontFamily: "'Bebas Neue', sans-serif", fontSize: "28px",
         letterSpacing: "6px", color: "#1a1a1a",

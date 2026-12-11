@@ -1,4 +1,5 @@
 import { Z } from "../lib/constants";
+import { C, R, F } from "../lib/theme";
 
 export default function RestTimer({ timer, onSkip, onAdjust }) {
   if (!timer.active && timer.remaining === 0 && timer.total === 0) return null;
@@ -10,7 +11,7 @@ export default function RestTimer({ timer, onSkip, onAdjust }) {
   const isWarning = remaining <= 5 && active;
   const isDone = !active && total > 0;
 
-  const color = isDone ? "#22c55e" : isWarning ? "#ef4444" : "#f0f0f0";
+  const color = isDone ? C.done : isWarning ? C.danger : C.ink;
 
   const r = 30;
   const circ = 2 * Math.PI * r;
@@ -19,21 +20,20 @@ export default function RestTimer({ timer, onSkip, onAdjust }) {
   return (
     <div style={{
       position: "fixed", top: "16px", right: "16px", zIndex: Z.restTimer,
-      background: "#111", border: `1px solid ${isWarning ? "#ef4444" : isDone ? "#22c55e" : "#333"}`,
-      // Sin box-shadow y radio 12: DESIGN.md define el sistema como plano, con
-      // el borde como única señal de profundidad, y fija 12px como techo.
-      // El estado de aviso ya lo lleva el color del borde.
-      borderRadius: "12px", padding: "14px 18px", minWidth: "168px",
-      fontFamily: "'DM Mono', monospace",
+      // Tarjeta flotante redondeada. El estado (aviso, listo) lo lleva el color
+      // del anillo y del borde; el resto del tiempo el borde se funde.
+      background: C.raised, border: `1.5px solid ${isWarning ? C.danger : isDone ? C.done : C.raisedHi}`,
+      borderRadius: R.card, padding: "12px 14px", minWidth: "176px",
+      fontFamily: F.sans, color: C.ink,
       transition: "border-color 0.3s",
     }}>
       <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
         {/* Circular arc */}
         <svg width="72" height="72" style={{ flexShrink: 0 }}>
-          <circle cx="36" cy="36" r={r} fill="none" stroke="#1e1e1e" strokeWidth="4" />
+          <circle cx="36" cy="36" r={r} fill="none" stroke={C.raisedHi} strokeWidth="5" />
           <circle
             cx="36" cy="36" r={r} fill="none"
-            stroke={color} strokeWidth="4"
+            stroke={color} strokeWidth="5"
             strokeDasharray={circ}
             strokeDashoffset={dash}
             strokeLinecap="round"
@@ -41,14 +41,14 @@ export default function RestTimer({ timer, onSkip, onAdjust }) {
             style={{ transition: "stroke-dashoffset 1s linear, stroke 0.3s" }}
           />
           <text x="36" y="42" textAnchor="middle"
-            style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: "20px", fill: color, letterSpacing: "1px" }}>
-            {isDone ? "GO" : timeStr}
+            style={{ fontFamily: F.mono, fontSize: "17px", fill: color }}>
+            {isDone ? "Ya" : timeStr}
           </text>
         </svg>
 
         <div>
-          <div style={{ fontSize: "12px", color: "#ccc", letterSpacing: "1.5px", marginBottom: "8px" }}>
-            {isDone ? "¡LISTO!" : isWarning ? "PREPARATE" : "DESCANSO"}
+          <div style={{ fontSize: "13px", color: C.ink2, marginBottom: "6px" }}>
+            {isDone ? "Listo" : isWarning ? "Preparate" : "Descanso"}
           </div>
 
           {active && (
@@ -57,9 +57,9 @@ export default function RestTimer({ timer, onSkip, onAdjust }) {
                 <button key={delta}
                   onClick={() => onAdjust(delta)}
                   style={{
-                    background: "#1a1a1a", border: "1px solid #333", color: "#ccc",
-                    borderRadius: "6px", padding: "6px 10px", fontSize: "12px",
-                    fontFamily: "'DM Mono'", cursor: "pointer",
+                    background: C.raisedHi, border: "none", color: C.ink2,
+                    borderRadius: R.pill, padding: "0 10px", minHeight: "40px", fontSize: "13px",
+                    fontFamily: F.mono, cursor: "pointer",
                   }}>
                   {delta > 0 ? `+${delta}s` : `${delta}s`}
                 </button>
@@ -69,12 +69,12 @@ export default function RestTimer({ timer, onSkip, onAdjust }) {
 
           <button onClick={onSkip}
             style={{
-              background: "transparent", border: "1px solid #333", color: "#ccc",
-              borderRadius: "6px", padding: "8px 14px", fontSize: "13px",
-              fontFamily: "'DM Mono'", cursor: "pointer", letterSpacing: "1px",
+              background: C.ink, border: "none", color: C.canvas,
+              borderRadius: R.pill, padding: "0 14px", minHeight: "40px", fontSize: "14px",
+              fontFamily: F.sans, fontWeight: 500, cursor: "pointer",
               width: "100%",
             }}>
-            {isDone ? "CERRAR" : "SALTEAR"}
+            {isDone ? "Cerrar" : "Saltear"}
           </button>
         </div>
       </div>
