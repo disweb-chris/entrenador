@@ -1,0 +1,39 @@
+name: Deploy to Firebase Hosting
+
+# La app vive en ferrex.fit (Firebase Hosting, proyecto entrenador-b3153).
+# Usa la misma cuenta de servicio que el deploy del MCP (secret GCP_SA_KEY),
+# que tiene el rol "Firebase Hosting Admin".
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "mcp/**"
+      - "**.md"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-firebase
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.GCP_SA_KEY }}
+          projectId: entrenador-b3153
+          channelId: live

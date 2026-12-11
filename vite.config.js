@@ -2,6 +2,11 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
+// La app vive en la raíz de ferrex.fit (Firebase Hosting). El deploy viejo a
+// imprentaonline.ar/entrenador/ construye con VITE_BASE=/entrenador/ mientras
+// dure la mudanza.
+const base = process.env.VITE_BASE || "/";
+
 export default defineConfig({
   plugins: [
     react(),
@@ -16,8 +21,8 @@ export default defineConfig({
         short_name: "OVERLOAD",
         description: "Tracker de entrenamiento orientado a la sobrecarga progresiva",
         lang: "es",
-        start_url: "/entrenador/",
-        scope: "/entrenador/",
+        start_url: base,
+        scope: base,
         display: "standalone",
         orientation: "portrait",
         background_color: "#0c0c0d",
@@ -57,7 +62,7 @@ export default defineConfig({
       },
     }),
   ],
-  base: "/entrenador/",
+  base,
   build: {
     rollupOptions: {
       output: {
