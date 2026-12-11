@@ -5,8 +5,32 @@ import ProgressionChart from "./ProgressionChart";
 import { recordStatus, formatMark, roundKg } from "../lib/records";
 import { stagnationLabel } from "../lib/stagnation";
 
-export default function ExerciseCard({ name, type, data, load, variants, onSwitchVariant, lastData, target, onUpdate, onDelete, onStartRest, loadHistory, best, stagnation }) {
+export default function ExerciseCard({ name, type, data, load, variants, baseName, canSaveVariant, onSwitchVariant, lastData, target, onUpdate, onDelete, onStartRest, loadHistory, best, stagnation }) {
   const [showNotes, setShowNotes] = useState(false);
+  const [showSwitch, setShowSwitch] = useState(false);
+  const [newVariant, setNewVariant] = useState("");
+  const [switchError, setSwitchError] = useState("");
+  const otherVariants = (variants || []).filter(v => v.nombre !== name);
+
+  // onSwitchVariant devuelve un mensaje si no se pudo (ej. el nombre ya es
+  // otro ejercicio de la sesión). Si cambió, esta tarjeta se desmonta.
+  function doSwitch(v, opts) {
+    const err = onSwitchVariant(v, opts);
+    if (err) setSwitchError(err);
+  }
+
+  function switchToNew() {
+    const nombre = newVariant.trim().replace(/\s+/g, " ");
+    if (!nombre) return;
+    if (nombre.toLowerCase() === name.toLowerCase()) {
+      setSwitchError("Es el mismo ejercicio que ya tenés.");
+      return;
+    }
+    // Si ya existe como alternativa (con otra capitalización), se usa esa.
+    const known = (variants || []).find(v => v.nombre.toLowerCase() === nombre.toLowerCase());
+    if (known) doSwitch(known);
+    else doSwitch({ nombre, tipo: type }, { isNew: true });
+  }
   const [showChart, setShowChart] = useState(false);
   const [history, setHistory] = useState(null);
   const [historyState, setHistoryState] = useState("idle"); // idle | loading | ready | error
@@ -138,6 +162,9 @@ export default function ExerciseCard({ name, type, data, load, variants, onSwitc
               principio de la línea cuando el nombre del ejercicio forzaba el wrap. */}
           <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center" }}>
             <span style={{ fontSize: "12px", color: "#888", letterSpacing: "1px", textTransform: "uppercase" }}>{type}</span>
+            {baseName && baseName !== name && (
+              <span style={{ fontSize: "12px", color: "#a78bfa", letterSpacing: "0.5px" }}>⇄ en lugar de {baseName}</span>
+            )}
             {totalVol > 0 && <span style={{ fontSize: "12px", color: "#888" }}>{totalVol}kg vol</span>}
             {target && (
               <span style={{ fontSize: "12px", color: "#3b82f6", letterSpacing: "0.5px" }}>
@@ -163,6 +190,21 @@ export default function ExerciseCard({ name, type, data, load, variants, onSwitc
               RIR {rirAvg}
             </div>
           )}
+          {onSwitchVariant && (
+            <button onClick={() => { setShowSwitch(!showSwitch); setSwitchError(""); }}
+              aria-expanded={showSwitch}
+              aria-label={`Cambiar ${name} por otro ejercicio`}
+              style={{
+                background: showSwitch ? "#f0f0f0" : "transparent",
+                border: `1px solid ${showSwitch ? "#f0f0f0" : "#333"}`,
+                color: showSwitch ? "#0a0a0a" : "#ccc",
+                borderRadius: "6px", padding: "0 10px", minHeight: "44px",
+                fontFamily: "'DM Mono'", fontSize: "12px", letterSpacing: "1px",
+                cursor: "pointer", whiteSpace: "nowrap",
+              }}>
+              ⇄ CAMBIAR
+            </button>
+          )}
           {onDelete && (
             <button onClick={onDelete}
               style={{
@@ -179,31 +221,64 @@ export default function ExerciseCard({ name, type, data, load, variants, onSwitc
         </div>
       </div>
 
-      {/* Alternativas: la máquina está ocupada → un toque y se cambia en el
-          mismo lugar de la rutina. Cada una tiene su propio historial, así
-          que la referencia, la sugerencia y el récord de abajo cambian con ella. */}
-      {variants?.length > 1 && onSwitchVariant && (
-        <div role="group" aria-label={`Alternativas de ${name}`}
-          style={{ display: "flex", gap: "6px", overflowX: "auto", marginBottom: "10px", paddingBottom: "2px" }}>
-          {variants.map(v => {
-            const active = v.nombre === name;
-            return (
-              <button key={v.nombre}
-                onClick={() => !active && onSwitchVariant(v)}
-                aria-pressed={active}
-                style={{
-                  flexShrink: 0, minHeight: "44px", padding: "0 12px", borderRadius: "6px",
-                  border: `1px solid ${active ? "#f0f0f0" : "#333"}`,
-                  background: active ? "#f0f0f0" : "transparent",
-                  color: active ? "#0a0a0a" : "#ccc",
-                  fontFamily: "'DM Mono'", fontSize: "12px", letterSpacing: "0.5px",
-                  cursor: active ? "default" : "pointer", whiteSpace: "nowrap",
-                }}>
-                {v.nombre}
-                {LOAD_LABEL[v.carga] && <span style={{ opacity: 0.7 }}> · {LOAD_LABEL[v.carga]}</span>}
-              </button>
-            );
-          })}
+      {/* Cambiar de ejercicio: la máquina está ocupada → se cambia en el mismo
+          lugar de la rutina. Antes sólo aparecía si la rutina ya traía
+          alternativas, así que la mayoría de las tarjetas no tenía forma de
+          cambiar. Ahora el botón está siempre y desde acá se puede escribir
+          una máquina nueva, que queda guardada como alternativa. Cada una
+          tiene su propio historial: referencia, sugerencia y récord cambian
+          con ella. */}
+      {showSwitch && onSwitchVariant && (
+        <div style={{ background: "#0d0d0d", border: "1px solid #2a2a2a", borderRadius: "8px", padding: "12px", marginBottom: "10px" }}>
+          <div style={{ fontSize: "11px", color: "#888", letterSpacing: "1.5px", marginBottom: "8px" }}>
+            CAMBIAR {name.toUpperCase()} POR
+          </div>
+          {otherVariants.length > 0 && (
+            <div role="group" aria-label={`Alternativas de ${name}`}
+              style={{ display: "flex", flexDirection: "column", gap: "6px", marginBottom: "10px" }}>
+              {otherVariants.map(v => (
+                <button key={v.nombre}
+                  onClick={() => doSwitch(v)}
+                  style={{
+                    minHeight: "44px", padding: "0 12px", borderRadius: "6px", textAlign: "left",
+                    border: "1px solid #333", background: "#151515", color: "#f0f0f0",
+                    fontFamily: "'DM Mono'", fontSize: "14px", letterSpacing: "0.5px", cursor: "pointer",
+                  }}>
+                  ⇄ {v.nombre}
+                  {v.nombre === baseName && <span style={{ color: "#888" }}> · principal</span>}
+                  {LOAD_LABEL[v.carga] && <span style={{ color: "#888" }}> · {LOAD_LABEL[v.carga]}</span>}
+                </button>
+              ))}
+            </div>
+          )}
+          <div style={{ display: "flex", gap: "6px" }}>
+            <input
+              placeholder={otherVariants.length ? "Otra máquina o variante" : "Máquina o variante"}
+              value={newVariant}
+              onChange={e => { setNewVariant(e.target.value); setSwitchError(""); }}
+              onKeyDown={e => e.key === "Enter" && switchToNew()}
+              aria-label={`Nuevo ejercicio en lugar de ${name}`}
+              style={{ ...inputSt, textAlign: "left", flex: 1, minWidth: 0 }}
+            />
+            <button onClick={switchToNew} disabled={!newVariant.trim()}
+              style={{
+                minHeight: "44px", padding: "0 14px", borderRadius: "6px", border: "none",
+                background: newVariant.trim() ? "#f0f0f0" : "#222", color: newVariant.trim() ? "#0a0a0a" : "#666",
+                fontFamily: "'DM Mono'", fontSize: "13px", letterSpacing: "1px",
+                cursor: newVariant.trim() ? "pointer" : "default", flexShrink: 0,
+              }}>
+              CAMBIAR
+            </button>
+          </div>
+          <div style={{ fontSize: "11px", color: switchError ? "#fca5a5" : "#666", marginTop: "6px", lineHeight: 1.5 }}>
+            {switchError || (canSaveVariant
+              ? "La nueva queda guardada como alternativa para la próxima."
+              : "Con historial, récords y objetivos propios.")}
+          </div>
+          <button onClick={() => setShowSwitch(false)}
+            style={{ ...subtleBtn, color: "#888", width: "100%", marginTop: "4px" }}>
+            cancelar
+          </button>
         </div>
       )}
 

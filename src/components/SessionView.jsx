@@ -132,9 +132,13 @@ export default function SessionView({ user, profile, onSignOut }) {
     return () => document.removeEventListener("visibilitychange", refresh);
   }, [user.uid, activeDay, activeDateKey, routine]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Sumar una alternativa desde la tarjeta cambia la rutina, pero la sesión en
+  // memoria ya tiene el cambio: recargar el día lo pisaría antes de guardarse.
+  const skipRoutineReloadRef = useRef(false);
   useEffect(() => {
     if (!activeDay) { setLoading(false); return; }
     if (!routine) return; // sin rutina una sesión nueva saldría sin ejercicios
+    if (skipRoutineReloadRef.current) { skipRoutineReloadRef.current = false; return; }
     loadDay(activeDay, viewDate);
   }, [activeDay, viewDate, routine]);
 
@@ -267,7 +271,27 @@ export default function SessionView({ user, profile, onSignOut }) {
   }
 
   // Un toque en la tarjeta cambia a otra máquina o variante en el mismo lugar.
-  function switchExercise(fromName, variant, baseName) {
+  // Devuelve un mensaje si no se puede, para mostrarlo en la tarjeta.
+  function switchExercise(fromName, variant, baseName, { isNew = false } = {}) {
+    const existing = session?.exercises?.[variant.nombre];
+    // Volver a una variante que ya tiene series hechas hoy está bien (switchVariant
+    // no la duplica); chocar con otro ejercicio distinto de la sesión, no.
+    const sameSlot = existing && (variant.nombre === baseName || existing.variantOf === baseName);
+    if (existing && !sameSlot) return `"${variant.nombre}" ya está en la sesión de hoy.`;
+    if (existing) {
+      // Ya está: alcanza con dejar la actual si no tiene series hechas.
+      touchedRef.current = true;
+      setSession(prev => {
+        const cur = prev.exercises[fromName];
+        if (!cur || (cur.sets || []).some(s => s.done)) return prev;
+        const { [fromName]: _, ...rest } = prev.exercises;
+        return { ...prev, exercises: rest };
+      });
+      return null;
+    }
+    // Una máquina escrita a mano queda como alternativa de ese lugar en la
+    // rutina, para que la próxima vez aparezca en la lista.
+    if (isNew && baseName) addAlternative(baseName, { nombre: variant.nombre });
     touchedRef.current = true;
     setSession(prev => ({
       ...prev,
@@ -277,6 +301,23 @@ export default function SessionView({ user, profile, onSignOut }) {
         restTime: lastDataFor(variant.nombre)?.restTime,
       }),
     }));
+    return null;
+  }
+
+  function addAlternative(baseName, alt) {
+    const day = routine?.[activeDay];
+    if (!day?.ejercicios?.some(e => e.nombre === baseName)) return;
+    const ejercicios = day.ejercicios.map(e => {
+      if (e.nombre !== baseName) return e;
+      const alts = e.alternativas || [];
+      if (alts.some(a => a.nombre.toLowerCase() === alt.nombre.toLowerCase())) return e;
+      return { ...e, alternativas: [...alts, alt] };
+    });
+    const next = { ...routine, [activeDay]: { ...day, ejercicios } };
+    skipRoutineReloadRef.current = true;
+    setRoutine(next);
+    saveRoutine(user.uid, next)
+      .catch(err => console.error("No se pudo guardar la alternativa:", err));
   }
 
   function addExercise() {
@@ -660,7 +701,11 @@ export default function SessionView({ user, profile, onSignOut }) {
                 data={data}
                 load={data.load ?? slot?.variant?.carga}
                 variants={slot?.options}
-                onSwitchVariant={slot ? v => switchExercise(name, v, slot.entry.nombre) : undefined}
+                baseName={slot?.entry.nombre ?? data.variantOf}
+                canSaveVariant={!!slot}
+                // Siempre disponible: un ejercicio sin alternativas en la
+                // rutina (o agregado a mano) también se puede cambiar.
+                onSwitchVariant={(v, opts) => switchExercise(name, v, slot?.entry.nombre ?? data.variantOf ?? name, opts)}
                 lastData={lastDataFor(name)}
                 target={targets?.[name]}
                 // Reenvía las opciones: descartarlas hacía pasar el
