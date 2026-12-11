@@ -255,12 +255,40 @@ export default function SessionView({ user, profile, onSignOut }) {
     setSession(prev => ({ ...prev, exercises: { ...prev.exercises, [name]: data } }));
   }
 
+  // Cambios a partir del estado más reciente (para deshacer sin pisar lo
+  // que se registró mientras tanto).
+  function patchExercise(name, fn) {
+    touchedRef.current = true;
+    setSession(prev => prev?.exercises?.[name]
+      ? { ...prev, exercises: { ...prev.exercises, [name]: fn(prev.exercises[name]) } }
+      : prev);
+  }
+
+  // Aviso abajo con DESHACER. Eliminar un ejercicio o una serie era inmediato
+  // y sin vuelta atrás, con el botón a un dedo de los campos.
+  const [toast, setToast] = useState(null);
+  function notify(text, undo) {
+    setToast({ text, undo, id: Date.now() });
+  }
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 6000);
+    return () => clearTimeout(t);
+  }, [toast]);
+
   function deleteExercise(name) {
     touchedRef.current = true;
+    const snapshot = session?.exercises?.[name];
     setSession(prev => {
       const { [name]: _, ...rest } = prev.exercises;
       return { ...prev, exercises: rest };
     });
+    if (snapshot) {
+      notify(`Eliminaste ${name}`, () => {
+        touchedRef.current = true;
+        setSession(prev => prev.exercises[name] ? prev : { ...prev, exercises: { ...prev.exercises, [name]: snapshot } });
+      });
+    }
   }
 
   // Lo último hecho con un ejercicio: la sesión anterior del mismo día y, si
@@ -501,6 +529,17 @@ export default function SessionView({ user, profile, onSignOut }) {
   const dayInfo = DAYS.find(d => d.key === activeDay);
   // Lo que duró la sesión según las series hechas, cuando el cronómetro no corre.
   const spanSeconds = sessionSpanSeconds(session?.exercises);
+  // El ejercicio en curso: el de la última serie hecha. Su tarjeta queda
+  // abierta; las de los ejercicios ya terminados se pliegan.
+  const activeExercise = (() => {
+    let best = null, at = -1;
+    for (const [n, ex] of Object.entries(session?.exercises || {})) {
+      for (const st of ex?.sets || []) {
+        if (st.done && (st.doneAt ?? 0) > at) { at = st.doneAt ?? 0; best = n; }
+      }
+    }
+    return best;
+  })();
   const isPastSession = viewDate !== null;
 
   return (
@@ -726,6 +765,9 @@ export default function SessionView({ user, profile, onSignOut }) {
                 // Reenvía las opciones: descartarlas hacía pasar el
                 // autocompletado por una edición del usuario y se guardaba.
                 onUpdate={(updated, opts) => updateExercise(name, updated, opts)}
+                onPatch={fn => patchExercise(name, fn)}
+                onNotify={notify}
+                isActive={name === activeExercise}
                 onDelete={() => deleteExercise(name)}
                 onStartRest={handleStartRest}
                 loadHistory={loadHistory}
@@ -816,6 +858,29 @@ export default function SessionView({ user, profile, onSignOut }) {
           />
         )}
       </div>
+
+      {toast && view === "session" && (
+        <div key={toast.id} role="status" aria-live="polite" style={{
+          position: "fixed", left: "12px", right: "12px", zIndex: Z.toast,
+          bottom: "calc(60px + env(safe-area-inset-bottom, 0px))",
+          maxWidth: "560px", margin: "0 auto",
+          background: "#1a1a1a", border: "1px solid #333", borderRadius: "10px",
+          padding: "4px 4px 4px 14px", display: "flex", alignItems: "center", gap: "10px",
+          fontFamily: "'DM Mono'", fontSize: "13px", color: "#f0f0f0",
+        }}>
+          <span style={{ flex: 1, minWidth: 0, lineHeight: 1.4 }}>{toast.text}</span>
+          {toast.undo && (
+            <button onClick={() => { toast.undo(); setToast(null); }}
+              style={{
+                minHeight: "44px", padding: "0 14px", border: "none", borderRadius: "8px",
+                background: "transparent", color: "#3b82f6", fontFamily: "'DM Mono'",
+                fontSize: "13px", letterSpacing: "1px", cursor: "pointer", flexShrink: 0,
+              }}>
+              DESHACER
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Barra de estado. Con la sesión sin arrancar explica la escala — es el
           onboarding de las escalas RIR/fatiga. Apenas hay una serie registrada
