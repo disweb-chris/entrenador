@@ -268,6 +268,19 @@ export function switchVariant(exercises, fromName, variant, { baseName, targets,
   const out = { ...exercises, [variant.nombre]: next };
   if (done.length) out[fromName] = { ...current, sets: done };
   else delete out[fromName];
+  // Cambiar dos veces desde una tarjeta con series hechas sumaba una tarjeta
+  // por cada cambio. Otra variante de este lugar que todavía no tiene series
+  // hechas era un cambio anterior que no se usó: la nueva la reemplaza.
+  for (const [name, ex] of Object.entries(out)) {
+    if (name === variant.nombre || name === fromName) continue;
+    const inSlot = sameExercise(name, base) || sameExercise(ex?.variantOf, base);
+    if (inSlot && !hasDone(ex)) {
+      if (done.length && ex.order != null && current.order != null && ex.order > current.order) {
+        next.order = Math.min(next.order ?? ex.order, ex.order);
+      }
+      delete out[name];
+    }
+  }
   return out;
 }
 
