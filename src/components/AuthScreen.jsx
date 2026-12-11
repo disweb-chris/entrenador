@@ -3,6 +3,7 @@ import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "fire
 import { auth } from "../lib/firebase";
 import { setUserProfile } from "../lib/db";
 import { C, R, F, FONTS_URL } from "../lib/theme";
+import { Wordmark } from "./Logo";
 
 export default function AuthScreen() {
   const [mode, setMode] = useState("login");
@@ -50,10 +51,10 @@ export default function AuthScreen() {
       `}</style>
       <div style={{ width: "100%", maxWidth: "400px" }}>
         <div style={{ textAlign: "center", marginBottom: "40px" }}>
-          <div style={{ fontSize: "36px", fontWeight: 500, color: C.ink, lineHeight: 1.1 }}>
-            Overload
-          </div>
-          <div style={{ color: C.muted, fontSize: "15px", marginTop: "8px" }}>
+          <h1 style={{ margin: 0, display: "flex", justifyContent: "center" }}>
+            <Wordmark height={56} />
+          </h1>
+          <div style={{ color: C.muted, fontSize: "15px", marginTop: "16px" }}>
             Sobrecarga progresiva, serie a serie
           </div>
         </div>

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Servidor MCP de OVERLOAD: lee y escribe los mismos datos que la app.",
+  "description": "Servidor MCP de Ferrex: lee y escribe los mismos datos que la app.",
   "main": "src/server.js",
   "engines": {
     "node": ">=20"

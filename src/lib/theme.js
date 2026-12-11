@@ -1,4 +1,4 @@
-// Base visual de OVERLOAD (ver DESIGN.md). Minimalista y redondeado: las capas
+// Base visual de Ferrex (ver DESIGN.md). Minimalista y redondeado: las capas
 // se separan por tono, no por bordes; un solo color por vez y sólo cuando el
 // dato lo pide (check verde, RIR, alertas).
 

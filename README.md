@@ -1,4 +1,4 @@
-# OVERLOAD TRACKER
+# FERREX
 
 App de registro de entrenamiento con sobrecarga progresiva real.
 

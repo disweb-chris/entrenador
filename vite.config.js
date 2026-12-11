@@ -14,10 +14,10 @@ export default defineConfig({
       // usuario a forzar recarga, que es justo lo que veníamos parcheando a
       // mano con el sufijo -v4 en los nombres de archivo.
       registerType: "autoUpdate",
-      includeAssets: ["apple-touch-icon.png"],
+      includeAssets: ["apple-touch-icon.png", "favicon.svg", "favicon.ico"],
       manifest: {
-        name: "OVERLOAD",
-        short_name: "OVERLOAD",
+        name: "Ferrex",
+        short_name: "Ferrex",
         description: "Tracker de entrenamiento orientado a la sobrecarga progresiva",
         lang: "es",
         start_url: base,
@@ -29,13 +29,13 @@ export default defineConfig({
         icons: [
           { src: "icon-192.png", sizes: "192x192", type: "image/png" },
           { src: "icon-512.png", sizes: "512x512", type: "image/png" },
-          { src: "icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+          { src: "icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
         ],
       },
       workbox: {
         // Precachea el shell para que la app abra sin señal. Los datos ya los
         // resuelve el cache offline de Firestore (ver lib/firebase.js).
-        globPatterns: ["**/*.{js,css,html,png,woff2}"],
+        globPatterns: ["**/*.{js,css,html,png,svg,ico,woff2}"],
         navigateFallback: "index.html",
         // Las fuentes vienen de Google Fonts: se cachean al primer uso para que
         // la tipografía no desaparezca sin conexión.
