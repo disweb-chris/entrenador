@@ -4,13 +4,16 @@ import { suggestProgression, SUGGESTION_COLOR } from "../lib/progression";
 import ProgressionChart from "./ProgressionChart";
 import { recordStatus, formatMark, roundKg } from "../lib/records";
 import { stagnationLabel } from "../lib/stagnation";
+import { sameExercise } from "../lib/routine";
 
 export default function ExerciseCard({ name, type, data, load, variants, baseName, canSaveVariant, onSwitchVariant, lastData, target, onUpdate, onDelete, onStartRest, loadHistory, best, stagnation }) {
   const [showNotes, setShowNotes] = useState(false);
   const [showSwitch, setShowSwitch] = useState(false);
   const [newVariant, setNewVariant] = useState("");
   const [switchError, setSwitchError] = useState("");
-  const otherVariants = (variants || []).filter(v => v.nombre !== name);
+  const otherVariants = (variants || []).filter(v => !sameExercise(v.nombre, name));
+  // Con alternativas el botón cambia; sin ninguna, agrega la primera.
+  const hasVariants = otherVariants.length > 0;
 
   // onSwitchVariant devuelve un mensaje si no se pudo (ej. el nombre ya es
   // otro ejercicio de la sesión). Si cambió, esta tarjeta se desmonta.
@@ -22,12 +25,12 @@ export default function ExerciseCard({ name, type, data, load, variants, baseNam
   function switchToNew() {
     const nombre = newVariant.trim().replace(/\s+/g, " ");
     if (!nombre) return;
-    if (nombre.toLowerCase() === name.toLowerCase()) {
+    if (sameExercise(nombre, name)) {
       setSwitchError("Es el mismo ejercicio que ya tenés.");
       return;
     }
     // Si ya existe como alternativa (con otra capitalización), se usa esa.
-    const known = (variants || []).find(v => v.nombre.toLowerCase() === nombre.toLowerCase());
+    const known = (variants || []).find(v => sameExercise(v.nombre, nombre));
     if (known) doSwitch(known);
     else doSwitch({ nombre, tipo: type }, { isNew: true });
   }
@@ -162,7 +165,7 @@ export default function ExerciseCard({ name, type, data, load, variants, baseNam
               principio de la línea cuando el nombre del ejercicio forzaba el wrap. */}
           <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center" }}>
             <span style={{ fontSize: "12px", color: "#888", letterSpacing: "1px", textTransform: "uppercase" }}>{type}</span>
-            {baseName && baseName !== name && (
+            {baseName && !sameExercise(baseName, name) && (
               <span style={{ fontSize: "12px", color: "#a78bfa", letterSpacing: "0.5px" }}>⇄ en lugar de {baseName}</span>
             )}
             {totalVol > 0 && <span style={{ fontSize: "12px", color: "#888" }}>{totalVol}kg vol</span>}
@@ -193,7 +196,7 @@ export default function ExerciseCard({ name, type, data, load, variants, baseNam
           {onSwitchVariant && (
             <button onClick={() => { setShowSwitch(!showSwitch); setSwitchError(""); }}
               aria-expanded={showSwitch}
-              aria-label={`Cambiar ${name} por otro ejercicio`}
+              aria-label={hasVariants ? `Cambiar ${name} por otro ejercicio` : `Agregar una alternativa a ${name}`}
               style={{
                 background: showSwitch ? "#f0f0f0" : "transparent",
                 border: `1px solid ${showSwitch ? "#f0f0f0" : "#333"}`,
@@ -202,7 +205,7 @@ export default function ExerciseCard({ name, type, data, load, variants, baseNam
                 fontFamily: "'DM Mono'", fontSize: "12px", letterSpacing: "1px",
                 cursor: "pointer", whiteSpace: "nowrap",
               }}>
-              ⇄ CAMBIAR
+              {hasVariants ? "⇄ CAMBIAR" : "+ AGREGAR"}
             </button>
           )}
           {onDelete && (
@@ -231,7 +234,7 @@ export default function ExerciseCard({ name, type, data, load, variants, baseNam
       {showSwitch && onSwitchVariant && (
         <div style={{ background: "#0d0d0d", border: "1px solid #2a2a2a", borderRadius: "8px", padding: "12px", marginBottom: "10px" }}>
           <div style={{ fontSize: "11px", color: "#888", letterSpacing: "1.5px", marginBottom: "8px" }}>
-            CAMBIAR {name.toUpperCase()} POR
+            {hasVariants ? `CAMBIAR ${name.toUpperCase()} POR` : `ALTERNATIVA PARA ${name.toUpperCase()}`}
           </div>
           {otherVariants.length > 0 && (
             <div role="group" aria-label={`Alternativas de ${name}`}
@@ -253,7 +256,7 @@ export default function ExerciseCard({ name, type, data, load, variants, baseNam
           )}
           <div style={{ display: "flex", gap: "6px" }}>
             <input
-              placeholder={otherVariants.length ? "Otra máquina o variante" : "Máquina o variante"}
+              placeholder="Otra máquina o variante"
               value={newVariant}
               onChange={e => { setNewVariant(e.target.value); setSwitchError(""); }}
               onKeyDown={e => e.key === "Enter" && switchToNew()}
@@ -267,13 +270,13 @@ export default function ExerciseCard({ name, type, data, load, variants, baseNam
                 fontFamily: "'DM Mono'", fontSize: "13px", letterSpacing: "1px",
                 cursor: newVariant.trim() ? "pointer" : "default", flexShrink: 0,
               }}>
-              CAMBIAR
+              {hasVariants ? "CAMBIAR" : "AGREGAR"}
             </button>
           </div>
           <div style={{ fontSize: "11px", color: switchError ? "#fca5a5" : "#666", marginTop: "6px", lineHeight: 1.5 }}>
             {switchError || (canSaveVariant
-              ? "La nueva queda guardada como alternativa para la próxima."
-              : "Con historial, récords y objetivos propios.")}
+              ? `Hoy la hacés en lugar de ${name} y queda guardada como alternativa para la próxima.`
+              : `Hoy la hacés en lugar de ${name}, con historial y récords propios.`)}
           </div>
           <button onClick={() => setShowSwitch(false)}
             style={{ ...subtleBtn, color: "#888", width: "100%", marginTop: "4px" }}>

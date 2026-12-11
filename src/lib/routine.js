@@ -112,6 +112,18 @@ export function variantsOf(entry) {
 }
 
 /**
+ * Mismo ejercicio aunque el nombre difiera en mayúsculas, tildes o espacios.
+ * Los nombres escritos desde el MCP o a mano pueden traer la "á" en otra
+ * codificación (NFD vs NFC) o un espacio de más: comparados letra por letra
+ * no coincidían y la tarjeta perdía su lugar en la rutina y sus alternativas.
+ * Es la misma normalización que usa el MCP.
+ */
+export const normName = s => String(s ?? "")
+  .toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  .replace(/\s+/g, " ").trim();
+export const sameExercise = (a, b) => a === b || normName(a) === normName(b);
+
+/**
  * El ejercicio de la rutina al que pertenece un nombre, sea el principal o
  * una alternativa. `variantOf` (lo guarda la sesión al cambiar) manda sobre
  * el nombre: dos días pueden compartir alternativa.
@@ -119,8 +131,8 @@ export function variantsOf(entry) {
 export function findRoutineEntry(dayRoutine, name, variantOf = null) {
   for (const entry of dayRoutine?.ejercicios || []) {
     const options = variantsOf(entry);
-    if (variantOf ? entry.nombre === variantOf : options.some(v => v.nombre === name)) {
-      return { entry, options, variant: options.find(v => v.nombre === name) ?? null };
+    if (variantOf ? sameExercise(entry.nombre, variantOf) : options.some(v => sameExercise(v.nombre, name))) {
+      return { entry, options, variant: options.find(v => sameExercise(v.nombre, name)) ?? null };
     }
   }
   return null;
@@ -131,7 +143,7 @@ const hasDone = ex => (ex?.sets || []).some(s => s.done);
 /** Posición en la rutina del lugar al que pertenece un ejercicio; -1 si no está. */
 function slotIndex(dayRoutine, name, variantOf = null) {
   return (dayRoutine?.ejercicios || []).findIndex(entry =>
-    variantOf ? entry.nombre === variantOf : variantsOf(entry).some(v => v.nombre === name));
+    variantOf ? sameExercise(entry.nombre, variantOf) : variantsOf(entry).some(v => sameExercise(v.nombre, name)));
 }
 
 /** Series que pide un objetivo, o null si no dice cuántas. */
