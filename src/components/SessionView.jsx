@@ -267,6 +267,7 @@ export default function SessionView({ user, profile, onSignOut }) {
   // Aviso abajo con DESHACER. Eliminar un ejercicio o una serie era inmediato
   // y sin vuelta atrás, con el botón a un dedo de los campos.
   const [toast, setToast] = useState(null);
+  const [showAccount, setShowAccount] = useState(false);
   function notify(text, undo) {
     setToast({ text, undo, id: Date.now() });
   }
@@ -540,6 +541,52 @@ export default function SessionView({ user, profile, onSignOut }) {
     }
     return best;
   })();
+
+  // Lo que sigue: la próxima serie sin hacer del ejercicio en curso o, si ya
+  // lo terminaste, la primera pendiente en el orden de la rutina.
+  const nextUp = (() => {
+    if (!session?.exercises) return null;
+    const list = sortedExercises(session.exercises, activeDay);
+    const pendingIdx = ex => (ex?.sets || []).findIndex(st => !st.done);
+    const pick = ([n, ex]) => ({ name: n, setNo: pendingIdx(ex) + 1, total: ex.sets.length });
+    const cur = list.find(([n]) => n === activeExercise);
+    if (cur && pendingIdx(cur[1]) >= 0) return pick(cur);
+    const first = list.find(([, ex]) => pendingIdx(ex) >= 0);
+    return first ? pick(first) : null;
+  })();
+
+  function scrollToExercise(name) {
+    const el = document.querySelector(`[data-exercise="${CSS.escape(name)}"]`);
+    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  // Al terminar un ejercicio (última serie con RIR y fatiga), la pantalla baja
+  // sola al siguiente: antes había que buscarlo scrolleando con la mano cansada.
+  const activeEx = session?.exercises?.[activeExercise];
+  const activeFinished = !!activeEx?.sets?.length && activeEx.sets.every(st => st.done) && (() => {
+    const last = activeEx.sets.reduce((a, b) => ((b.doneAt ?? 0) >= (a.doneAt ?? 0) ? b : a));
+    return last.rir != null && last.fatigue != null;
+  })();
+  const finishedRef = useRef({ key: null, done: false });
+  useEffect(() => {
+    const key = `${activeDay}_${activeDateKey}_${activeExercise}`;
+    const prev = finishedRef.current;
+    finishedRef.current = { key, done: activeFinished };
+    if (loading || prev.key !== key || prev.done || !activeFinished || !nextUp) return;
+    const t = setTimeout(() => scrollToExercise(nextUp.name), 500);
+    return () => clearTimeout(t);
+  }, [activeFinished, activeExercise, activeDay, activeDateKey, loading]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Al volver a la app a mitad de sesión (recarga, otro día y vuelta), abre en
+  // lo que sigue en vez de arriba de todo.
+  const resumedRef = useRef(null);
+  useEffect(() => {
+    if (loading || view !== "session" || !session) return;
+    const key = `${activeDay}_${activeDateKey}`;
+    if (resumedRef.current === key) return;
+    resumedRef.current = key;
+    if (activeExercise && nextUp) setTimeout(() => scrollToExercise(nextUp.name), 300);
+  }, [loading, view, session, activeDay, activeDateKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const isPastSession = viewDate !== null;
 
   return (
@@ -588,9 +635,6 @@ export default function SessionView({ user, profile, onSignOut }) {
           {/* La fecha no se trunca: en una app de un solo usuario dice más que el
               nombre, y en 320px sólo entra uno de los dos. */}
           <div style={{ color: "#888", fontSize: "13px", letterSpacing: "1px", display: "flex", alignItems: "center", gap: "6px", minWidth: 0 }}>
-            <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-              {profile?.name || user.email}
-            </span>
             {/* Revisar o corregir una sesión anterior es navegar entre sesiones,
                 no otra vista de la actual: por eso cuelga de la fecha y no de
                 la fila de HOY / INFORME / OBJETIVOS. */}
@@ -602,23 +646,50 @@ export default function SessionView({ user, profile, onSignOut }) {
                 fontFamily: "'DM Mono'", fontSize: "13px", letterSpacing: "1px",
                 minHeight: "44px", padding: "0 2px", flexShrink: 0,
               }}>
-              · {activeDateKey} ▾
+              {activeDateKey} ▾
             </button>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "10px", flexShrink: 0 }}>
             <span style={{ fontSize: "13px", color: sessionTimer.running ? "#22c55e" : "#888", letterSpacing: "0.5px" }}>
               {sessionTimer.running ? `⏱ ${sessionTimer.formatted}` : spanSeconds ? `⏱ ${formatSpan(spanSeconds)}` : "sin iniciar"}
             </span>
-            {/* Vivía al final del carrusel de días, donde quedaba fuera de pantalla
-                en todo teléfono: había que scrollear la tira para poder salir. */}
-            <button onClick={onSignOut}
-              style={{
-                background: "transparent", border: "none", color: "#888",
-                fontFamily: "'DM Mono'", fontSize: "12px", letterSpacing: "1px",
-                cursor: "pointer", minHeight: "44px", minWidth: "44px", padding: "0 0 0 6px",
-              }}>
-              SALIR
-            </button>
+            {/* La cuenta va en un menú: el mail ocupaba media fila en cada
+                pantalla y SALIR quedaba a un toque de la fecha. */}
+            <div style={{ position: "relative" }}>
+              <button onClick={() => setShowAccount(!showAccount)}
+                aria-expanded={showAccount}
+                aria-label="Cuenta"
+                style={{
+                  background: showAccount ? "#1a1a1a" : "transparent", border: "none", color: "#888",
+                  fontFamily: "'DM Mono'", fontSize: "18px", cursor: "pointer",
+                  minHeight: "44px", minWidth: "44px", borderRadius: "6px", padding: 0,
+                }}>
+                ⋯
+              </button>
+              {showAccount && (
+                <>
+                  <div onClick={() => setShowAccount(false)}
+                    style={{ position: "fixed", inset: 0, zIndex: Z.picker - 1 }} />
+                  <div style={{
+                    position: "absolute", right: 0, top: "48px", zIndex: Z.picker, minWidth: "220px",
+                    background: "#111", border: "1px solid #333", borderRadius: "10px", padding: "6px 14px",
+                  }}>
+                    <div style={{ fontSize: "12px", color: "#888", padding: "10px 0", borderBottom: "1px solid #1a1a1a", overflowWrap: "anywhere" }}>
+                      {profile?.name && <div style={{ color: "#ccc", marginBottom: "2px" }}>{profile.name}</div>}
+                      {user.email}
+                    </div>
+                    <button onClick={() => { setShowAccount(false); onSignOut(); }}
+                      style={{
+                        display: "block", width: "100%", minHeight: "48px", textAlign: "left",
+                        background: "transparent", border: "none", color: "#fca5a5",
+                        fontFamily: "'DM Mono'", fontSize: "14px", cursor: "pointer", padding: 0,
+                      }}>
+                      Cerrar sesión
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </div>
 
@@ -726,30 +797,12 @@ export default function SessionView({ user, profile, onSignOut }) {
           <div style={{ textAlign: "center", padding: "60px", color: "#555", letterSpacing: "3px", fontSize: "14px" }}>CARGANDO...</div>
         ) : view === "session" ? (
           <>
-            <textarea
-              // El placeholder largo se partía en dos líneas y quedaba cortado
-              // dentro del alto de una fila.
-              placeholder="Notas de la sesión"
-              value={sessionNotes}
-              onChange={e => {
-                const value = e.target.value;
-                setSessionNotes(value);
-                setSession(prev => ({ ...prev, sessionNotes: value }));
-              }}
-              rows={1}
-              style={{
-                width: "100%", marginBottom: "12px", background: "#0f0f0f",
-                border: "1px solid #1a1a1a", color: "#ccc", padding: "12px 14px",
-                borderRadius: "8px", fontFamily: "'DM Mono'", fontSize: "16px",
-                minHeight: "44px", resize: "none", outline: "none",
-              }}
-            />
 
             {sortedExercises(session?.exercises, activeDay).map(([name, data]) => {
               const slot = findRoutineEntry(routine?.[activeDay], name, data.variantOf);
               return (
+              <div key={name} data-exercise={name} style={{ scrollMarginTop: "12px" }}>
               <ExerciseCard
-                key={name}
                 name={name}
                 type={data.type || "isolation"}
                 data={data}
@@ -774,8 +827,30 @@ export default function SessionView({ user, profile, onSignOut }) {
                 best={bests[name]}
                 stagnation={stagnations[name]}
               />
+              </div>
               );
             })}
+
+            {/* Al final: se escriben al terminar, y arriba empujaban el primer
+                ejercicio hacia abajo en cada sesión. */}
+            <textarea
+              // El placeholder largo se partía en dos líneas y quedaba cortado
+              // dentro del alto de una fila.
+              placeholder="Notas de la sesión (cómo te sentiste, cambios…)"
+              value={sessionNotes}
+              onChange={e => {
+                const value = e.target.value;
+                setSessionNotes(value);
+                setSession(prev => ({ ...prev, sessionNotes: value }));
+              }}
+              rows={2}
+              style={{
+                width: "100%", marginBottom: "12px", background: "#0f0f0f",
+                border: "1px solid #1a1a1a", color: "#ccc", padding: "12px 14px",
+                borderRadius: "8px", fontFamily: "'DM Mono'", fontSize: "16px",
+                minHeight: "44px", resize: "none", outline: "none",
+              }}
+            />
 
             {showAddExercise ? (
               <div style={{ background: "#111", border: "1px solid #1e1e1e", borderRadius: "12px", padding: "16px", marginBottom: "10px" }}>
@@ -897,6 +972,22 @@ export default function SessionView({ user, profile, onSignOut }) {
             <span style={{ fontSize: "12px", color: "#888", letterSpacing: "0.5px" }}>
               RIR 0=FALLO · 4+=FÁCIL &nbsp;·&nbsp; FATIGA 1=FRESCO · 5=LÍMITE
             </span>
+          ) : nextUp ? (
+            // Qué sigue, a un toque: lleva la pantalla a esa tarjeta.
+            <button onClick={() => scrollToExercise(nextUp.name)}
+              style={{
+                flex: 1, minWidth: 0, minHeight: "44px", display: "flex", alignItems: "center", gap: "10px",
+                background: "transparent", border: "none", padding: 0, cursor: "pointer", textAlign: "left",
+                fontFamily: "'DM Mono'", color: "#f0f0f0",
+              }}>
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ display: "block", fontSize: "10px", color: "#888", letterSpacing: "1.5px" }}>SIGUIENTE</span>
+                <span style={{ display: "block", fontSize: "13px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  {nextUp.name} · serie {nextUp.setNo}/{nextUp.total}
+                </span>
+              </span>
+              <span style={{ fontSize: "12px", color: "#888", flexShrink: 0 }}>{stats.pct}% ↓</span>
+            </button>
           ) : (
             <>
               <span style={{ fontSize: "12px", color: "#888", letterSpacing: "0.5px" }}>
