@@ -43,15 +43,6 @@
             "value": "no-cache"
           }
         ]
-      },
-      {
-        "source": "**",
-        "headers": [
-          {
-            "key": "X-Prueba",
-            "value": "1"
-          }
-        ]
       }
     ]
   }
