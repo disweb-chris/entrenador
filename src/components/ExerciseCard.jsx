@@ -6,8 +6,14 @@ import { recordStatus, formatMark, roundKg } from "../lib/records";
 import { stagnationLabel } from "../lib/stagnation";
 import { sameExercise } from "../lib/routine";
 
-export default function ExerciseCard({ name, type, data, load, variants, baseName, canSaveVariant, onSwitchVariant, lastData, target, onUpdate, onDelete, onStartRest, loadHistory, best, stagnation }) {
+export default function ExerciseCard({ name, type, data, load, variants, baseName, canSaveVariant, onSwitchVariant, lastData, target, onUpdate, onPatch, onNotify, onDelete, onStartRest, loadHistory, best, stagnation, isActive }) {
   const [showNotes, setShowNotes] = useState(false);
+  // Menú ⋯: agregar alternativa, descanso y eliminar. Son acciones de una vez
+  // por ejercicio y ocupaban lugar en todas las tarjetas.
+  const [showActions, setShowActions] = useState(false);
+  // Series hechas que se abrieron para corregirlas, y tarjeta terminada abierta.
+  const [openSets, setOpenSets] = useState(() => new Set());
+  const [openCard, setOpenCard] = useState(false);
   const [showSwitch, setShowSwitch] = useState(false);
   const [newVariant, setNewVariant] = useState("");
   const [switchError, setSwitchError] = useState("");
@@ -105,7 +111,12 @@ export default function ExerciseCard({ name, type, data, load, variants, baseNam
 
   function removeSet(i) {
     if (sets.length <= 1) return;
+    const removed = sets[i];
     onUpdate({ ...data, sets: sets.filter((_, idx) => idx !== i) });
+    setOpenSets(new Set());
+    // Borrar una serie hecha era irreversible y el × está al lado de los campos.
+    onNotify?.(`Borraste la serie ${i + 1} de ${name}`, () =>
+      onPatch?.(d => ({ ...d, sets: [...d.sets.slice(0, i), removed, ...d.sets.slice(i)] })));
   }
 
   function markDone(i) {
@@ -128,6 +139,22 @@ export default function ExerciseCard({ name, type, data, load, variants, baseNam
   const totalVol = sets
     .filter(s => s.done)
     .reduce((a, s) => a + (parseFloat(s.weight) || 0) * (parseInt(s.reps) || 0), 0);
+
+  // Tarjeta compacta. Una serie hecha ocupa una línea (antes eran tres filas
+  // de controles por serie, y una sesión terminada medía varios metros). La
+  // última serie hecha del ejercicio en curso queda abierta: el RIR y la
+  // fatiga se marcan después del check. Un ejercicio terminado se pliega
+  // cuando arrancás otro (isActive = tiene la última serie hecha de la sesión).
+  const lastDoneIdx = sets.reduce((best, s, i) =>
+    s.done && (best < 0 || (s.doneAt ?? 0) >= (sets[best].doneAt ?? 0)) ? i : best, -1);
+  const allDone = sets.length > 0 && sets.every(s => s.done);
+  const collapsed = allDone && !isActive && !openCard;
+  const isCompact = (s, i) => s.done && !openSets.has(i) && !(isActive && i === lastDoneIdx);
+  const toggleSet = i => setOpenSets(prev => {
+    const next = new Set(prev);
+    next.has(i) ? next.delete(i) : next.add(i);
+    return next;
+  });
 
   async function toggleChart() {
     const opening = !showChart;
@@ -205,36 +232,52 @@ export default function ExerciseCard({ name, type, data, load, variants, baseNam
           </div>
         </div>
         <div style={{ display: "flex", gap: "6px", alignItems: "center", flexShrink: 0, marginLeft: "8px" }}>
-          {onSwitchVariant && (
-            <button onClick={() => { setShowSwitch(!showSwitch); setSwitchError(""); setPendingChoice(null); }}
+          {onSwitchVariant && hasVariants && (
+            <button onClick={() => { setShowSwitch(!showSwitch); setShowActions(false); setSwitchError(""); setPendingChoice(null); }}
               aria-expanded={showSwitch}
-              aria-label={hasVariants ? `Cambiar ${name} por otro ejercicio` : `Agregar una alternativa a ${name}`}
-              style={{
-                background: showSwitch ? "#f0f0f0" : "transparent",
-                border: `1px solid ${showSwitch ? "#f0f0f0" : "#333"}`,
-                color: showSwitch ? "#0a0a0a" : "#ccc",
-                borderRadius: "6px", padding: "0 10px", minHeight: "44px",
-                fontFamily: "'DM Mono'", fontSize: "12px", letterSpacing: "1px",
-                cursor: "pointer", whiteSpace: "nowrap",
-              }}>
-              {hasVariants ? "⇄ CAMBIAR" : "+ AGREGAR"}
+              aria-label={`Cambiar ${name} por otro ejercicio`}
+              style={headerBtn(showSwitch)}>
+              ⇄ CAMBIAR
             </button>
           )}
+          <button onClick={() => { setShowActions(!showActions); setShowSwitch(false); }}
+            aria-expanded={showActions}
+            aria-label={`Más acciones de ${name}`}
+            style={{ ...headerBtn(showActions), minWidth: "44px", padding: 0, fontSize: "18px", letterSpacing: 0 }}>
+            ⋯
+          </button>
+        </div>
+      </div>
+
+      {showActions && (
+        <div style={{ background: "#0d0d0d", border: "1px solid #2a2a2a", borderRadius: "8px", padding: "4px 12px", marginBottom: "10px" }}>
+          {onSwitchVariant && !hasVariants && (
+            <button onClick={() => { setShowActions(false); setShowSwitch(true); setSwitchError(""); setPendingChoice(null); }}
+              style={menuItem}>
+              + Agregar alternativa
+              <span style={{ display: "block", fontSize: "11px", color: "#888" }}>Otra máquina o variante para este lugar</span>
+            </button>
+          )}
+          <div style={{ ...menuItem, display: "flex", alignItems: "center", gap: "10px", cursor: "default" }}>
+            <span style={{ flex: 1 }}>Descanso</span>
+            <input
+              type="number"
+              inputMode="numeric"
+              value={effectiveRest}
+              onChange={e => onUpdate({ ...data, restTime: parseInt(e.target.value) || 60 })}
+              aria-label={`Descanso de ${name} en segundos`}
+              style={{ ...inputSt, width: "72px" }}
+            />
+            <span style={{ fontSize: "12px", color: "#888" }}>seg</span>
+          </div>
           {onDelete && (
-            <button onClick={onDelete}
-              style={{
-                background: "transparent", border: "none", color: "#888",
-                fontSize: "18px", cursor: "pointer", padding: "4px 6px",
-                minWidth: "44px", minHeight: "44px",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                fontFamily: "'DM Mono'",
-              }}
-              aria-label={`Eliminar ${name}`}>
-              ✕
+            <button onClick={() => { setShowActions(false); onDelete(); }}
+              style={{ ...menuItem, color: "#fca5a5", borderBottom: "none" }}>
+              ✕ Eliminar ejercicio
             </button>
           )}
         </div>
-      </div>
+      )}
 
       {/* Cambiar de ejercicio: la máquina está ocupada → se cambia en el mismo
           lugar de la rutina. Antes sólo aparecía si la rutina ya traía
@@ -323,6 +366,26 @@ export default function ExerciseCard({ name, type, data, load, variants, baseNam
         </div>
       )}
 
+      {collapsed && (
+        <button onClick={() => setOpenCard(true)}
+          aria-label={`Abrir ${name} para ver o corregir las series`}
+          style={{
+            display: "flex", alignItems: "center", gap: "10px", width: "100%", minHeight: "44px",
+            background: "#0d0d0d", border: "1px solid #1a1a1a", borderRadius: "6px",
+            padding: "8px 10px", cursor: "pointer", textAlign: "left",
+            fontFamily: "'DM Mono'", fontSize: "13px", color: "#ccc", letterSpacing: "0.3px",
+          }}>
+          <span style={{ color: "#22c55e" }}>✓</span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            {summarizeSets(sets)}
+            {record.isRecord && <span style={{ color: "#22c55e" }}> · ★ récord</span>}
+            {data.notes && <span style={{ color: "#888" }}> · 📝</span>}
+          </span>
+          <span style={{ color: "#888", fontSize: "12px", flexShrink: 0 }}>ver ▸</span>
+        </button>
+      )}
+
+      {!collapsed && (<>
       {/* Last session + progression suggestion */}
       {lastSets.length > 0 && (
         <div style={{ fontSize: "12px", marginBottom: "10px", padding: "8px 10px", background: "#0d0d0d", borderRadius: "6px", letterSpacing: "0.5px" }}>
@@ -364,16 +427,46 @@ export default function ExerciseCard({ name, type, data, load, variants, baseNam
       )}
 
       {/* Column headers */}
-      <div style={{ display: "grid", gridTemplateColumns: "44px 1fr 1fr 44px", gap: "6px", paddingBottom: "6px", color: "#888", fontSize: "11px", letterSpacing: "1.5px" }}>
+      {sets.some((st, i) => !isCompact(st, i)) && <div style={{ display: "grid", gridTemplateColumns: "44px 1fr 1fr 44px", gap: "6px", paddingBottom: "6px", color: "#888", fontSize: "11px", letterSpacing: "1.5px" }}>
         <div />
         <div style={{ textAlign: "center" }}>PESO</div>
         <div style={{ textAlign: "center" }}>REPS</div>
         <div />
-      </div>
+      </div>}
 
       {/* Sets */}
-      {sets.map((s, i) => (
-        <div key={i} style={{ marginBottom: "12px", opacity: s.done ? 0.55 : 1, transition: "opacity 0.2s ease-out" }}>
+      {sets.map((s, i) => isCompact(s, i) ? (
+        <div key={i} style={{ display: "grid", gridTemplateColumns: "44px 1fr", gap: "6px", alignItems: "center", marginBottom: "6px" }}>
+          <button onClick={() => markDone(i)}
+            aria-label={`Desmarcar serie ${i + 1}`}
+            style={{
+              width: "44px", height: "44px", borderRadius: "50%", border: "2px solid #22c55e",
+              background: "#22c55e", cursor: "pointer", padding: 0,
+              display: "flex", alignItems: "center", justifyContent: "center",
+            }}>
+            <span style={{ fontSize: "18px", color: "#0a0a0a", lineHeight: 1 }}>✓</span>
+          </button>
+          <button onClick={() => toggleSet(i)}
+            aria-label={`Corregir serie ${i + 1}`}
+            style={{
+              display: "flex", alignItems: "center", gap: "8px", minHeight: "44px",
+              background: "transparent", border: "1px solid #1a1a1a", borderRadius: "6px",
+              padding: "0 10px", cursor: "pointer", textAlign: "left",
+              fontFamily: "'DM Mono'", fontSize: "14px", color: "#ccc",
+            }}>
+            <span style={{ flex: 1 }}>
+              {s.weight || "—"}<span style={{ color: "#888" }}> kg × </span>{s.reps || "—"}
+            </span>
+            {s.rir != null && (
+              <span style={{ fontSize: "11px", padding: "2px 6px", borderRadius: "4px", background: RIR_CONFIG[s.rir]?.bg, color: RIR_CONFIG[s.rir]?.text }}>
+                RIR {RIR_CONFIG[s.rir]?.label}
+              </span>
+            )}
+            {s.fatigue != null && <span style={{ fontSize: "11px", color: "#888" }}>F{s.fatigue}</span>}
+          </button>
+        </div>
+      ) : (
+        <div key={i} style={{ marginBottom: "12px", opacity: s.done ? 0.75 : 1, transition: "opacity 0.2s ease-out" }}>
           {/* Row 1: done + inputs + delete */}
           <div style={{ display: "grid", gridTemplateColumns: "44px 1fr 1fr 44px", gap: "6px", alignItems: "center", marginBottom: "8px" }}>
             <button onClick={() => markDone(i)}
@@ -402,7 +495,7 @@ export default function ExerciseCard({ name, type, data, load, variants, baseNam
               style={inputSt} />
 
             <button onClick={() => removeSet(i)}
-              aria-label={`Eliminar serie ${i + 1}`}
+              aria-label={`Borrar serie ${i + 1}`}
               style={{ background: "transparent", border: "none", color: "#888", fontSize: "22px", cursor: "pointer", padding: 0, width: "44px", height: "44px", display: "flex", alignItems: "center", justifyContent: "center" }}>
               ×
             </button>
@@ -439,6 +532,11 @@ export default function ExerciseCard({ name, type, data, load, variants, baseNam
               </div>
             </div>
           ))}
+          {openSets.has(i) && (
+            <button onClick={() => toggleSet(i)} style={{ ...subtleBtn, color: "#888", width: "100%" }}>
+              ▴ listo
+            </button>
+          )}
         </div>
       ))}
 
@@ -452,20 +550,6 @@ export default function ExerciseCard({ name, type, data, load, variants, baseNam
         }}>
         + SERIE
       </button>
-
-      {/* Rest time */}
-      <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "12px" }}>
-        <span style={{ fontSize: "12px", color: "#888", letterSpacing: "1px" }}>DESCANSO</span>
-        <input
-          type="number"
-          inputMode="numeric"
-          value={effectiveRest}
-          onChange={e => onUpdate({ ...data, restTime: parseInt(e.target.value) || 60 })}
-          aria-label={`Descanso de ${name} en segundos`}
-          style={{ ...inputSt, width: "72px" }}
-        />
-        <span style={{ fontSize: "12px", color: "#888" }}>seg</span>
-      </div>
 
       {/* Secondary actions */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px" }}>
@@ -514,9 +598,40 @@ export default function ExerciseCard({ name, type, data, load, variants, baseNam
           }}
         />
       )}
+      {allDone && !isActive && openCard && (
+        <button onClick={() => { setOpenCard(false); setOpenSets(new Set()); }}
+          style={{ ...subtleBtn, color: "#888", width: "100%" }}>
+          ▴ plegar
+        </button>
+      )}
+      </>)}
     </div>
   );
 }
+
+// "3 × 12 @ 17.5kg" si todas las series son iguales; si no, una por una.
+function summarizeSets(sets) {
+  const done = sets.filter(s => s.done);
+  const same = done.every(s => s.weight === done[0]?.weight && s.reps === done[0]?.reps);
+  if (same && done.length) return `${done.length} × ${done[0].reps} @ ${done[0].weight}kg`;
+  return done.map(s => `${s.weight}×${s.reps}`).join(" · ");
+}
+
+const headerBtn = active => ({
+  background: active ? "#f0f0f0" : "transparent",
+  border: `1px solid ${active ? "#f0f0f0" : "#333"}`,
+  color: active ? "#0a0a0a" : "#ccc",
+  borderRadius: "6px", padding: "0 10px", minHeight: "44px",
+  fontFamily: "'DM Mono'", fontSize: "12px", letterSpacing: "1px",
+  cursor: "pointer", whiteSpace: "nowrap",
+});
+
+const menuItem = {
+  display: "block", width: "100%", textAlign: "left", minHeight: "48px",
+  padding: "8px 0", background: "transparent", border: "none",
+  borderBottom: "1px solid #1a1a1a", color: "#f0f0f0", cursor: "pointer",
+  fontFamily: "'DM Mono'", fontSize: "14px", letterSpacing: "0.5px",
+};
 
 // 44px de alto: peso y reps son los controles más tocados de la app y quedaban
 // en 40. 16px de fuente además evita el zoom automático de Safari en iOS.
