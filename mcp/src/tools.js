@@ -68,7 +68,7 @@ export function buildServer(store) {
     { name: "entrenador", version: "1.0.0" },
     {
       instructions: [
-        "Datos de OVERLOAD, la app de entrenamiento con sobrecarga progresiva del usuario.",
+        "Datos de Ferrex (antes OVERLOAD), la app de entrenamiento con sobrecarga progresiva del usuario.",
         `La semana tiene 5 sesiones que rotan en orden: ${DAY_LIST}. Faltar un día no corre la rutina: la próxima sesión es la siguiente a la última entrenada (ver proxima_sesion).`,
         "Cada sesión es una fecha + un día de rutina. Los pesos son kg. RIR 0-4 (0=fallo, 1=objetivo). Fatiga 1-5.",
         "Para registrar lo que el usuario está haciendo en el gimnasio usá registrar_set: completa la siguiente serie pendiente del ejercicio, como tocar el check en la app.",

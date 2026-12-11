@@ -32,7 +32,7 @@ export function generateReport({ session, lastSession, dayKey, dateKey, sessionD
   const lines = [];
 
   lines.push(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
-  lines.push(`INFORME DE SESIÓN — OVERLOAD`);
+  lines.push(`INFORME DE SESIÓN — FERREX`);
   lines.push(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
   lines.push(`Usuario: ${userName}`);
   // El foco sale de la rutina del usuario; el de DAYS es el de la semilla vieja.

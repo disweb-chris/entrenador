@@ -10,7 +10,7 @@ El usuario principal es el propio desarrollador, usando la app en el gym con el 
 
 ## Product Purpose
 
-OVERLOAD es un tracker de entrenamiento orientado a la sobrecarga progresiva. Registra series, peso, repeticiones, RIR (Reps In Reserve) y fatiga por ejercicio, compara automáticamente con sesiones anteriores, y genera informes exportables. El éxito es: el usuario puede registrar su entrenamiento completo sin que la app sea un obstáculo — rápido, directo, sin distracciones.
+Ferrex es un tracker de entrenamiento orientado a la sobrecarga progresiva. Registra series, peso, repeticiones, RIR (Reps In Reserve) y fatiga por ejercicio, compara automáticamente con sesiones anteriores, y genera informes exportables. El éxito es: el usuario puede registrar su entrenamiento completo sin que la app sea un obstáculo — rápido, directo, sin distracciones.
 
 ## Brand Personality
 

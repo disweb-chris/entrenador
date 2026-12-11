@@ -5,6 +5,7 @@ import { getUserProfile } from "./lib/db";
 import AuthScreen from "./components/AuthScreen";
 import { C, F, FONTS_URL } from "./lib/theme";
 import SessionView from "./components/SessionView";
+import { Wordmark } from "./components/Logo";
 
 export default function App() {
   const [user, setUser] = useState(undefined); // undefined = loading
@@ -37,7 +38,7 @@ export default function App() {
         fontFamily: F.sans, fontSize: "24px", fontWeight: 500, color: C.raisedHi,
       }}>
         <style>{`@import url('${FONTS_URL}');`}</style>
-        Overload
+        <Wordmark height={40} />
       </div>
     );
   }

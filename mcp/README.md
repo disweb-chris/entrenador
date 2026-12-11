@@ -1,4 +1,4 @@
-# MCP de OVERLOAD
+# MCP de Ferrex
 
 Servidor [MCP](https://modelcontextprotocol.io) que lee y escribe los mismos
 datos de Firestore que la app. Reutiliza `src/lib` (rutina, récords,

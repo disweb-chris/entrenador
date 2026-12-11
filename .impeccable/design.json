@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-06-17T00:00:00Z",
-  "title": "Design System: OVERLOAD",
+  "title": "Design System: Ferrex",
   "extensions": {
     "colorMeta": {
       "ink-primary":       { "role": "primary",  "displayName": "Scoresheet White",    "canonical": "oklch(95% 0 0)",      "tonalRamp": ["#111111","#222222","#333333","#555555","#888888","#aaaaaa","#cccccc","#f0f0f0"] },
@@ -15,7 +15,7 @@
       "rir-ok":            { "role": "tertiary", "displayName": "Caution Yellow",      "canonical": "oklch(79% 0.17 85)",  "tonalRamp": ["#422006","#713f12","#854d0e","#a16207","#eab308","#facc15","#fde047","#fef9c3"] }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display / Wordmark", "purpose": "OVERLOAD wordmark and session volume total. Two uses only." },
+      "display": { "displayName": "Display / Wordmark", "purpose": "Ferrex wordmark and session volume total. Two uses only." },
       "title":   { "displayName": "Title",              "purpose": "Day heading. Uppercase DM Mono, 22px." },
       "body":    { "displayName": "Body",               "purpose": "Notes and textarea content. Max 65ch." },
       "label":   { "displayName": "Label",              "purpose": "All buttons, tabs, day selector pills. Always uppercase." },
@@ -100,7 +100,7 @@
   ],
   "narrative": {
     "northStar": "The Competition Sheet",
-    "overview": "OVERLOAD is a training log built like a powerlifting scoresheet. The interface takes its cues from the precision instruments athletes trust — stopwatches, scoring tablets, weight plates. Everything is dark, dense, and direct. Bebas Neue stamps identity like a scoreboard. DM Mono renders every datum with the flat authority of a measured result.\n\nThe palette is a near-black monolith. Color exists in exactly two registers: the neutral ink stack and a coded severity vocabulary for RIR and fatigue. When the done-button turns green, it means something. The system's restraint is the point.\n\nWhat this system explicitly rejects: the motivational pastel UX of MyFitnessPal and Hevy. The SaaS dashboard template — Inter typeface, metric cards on white — is the anti-reference. Every decision starts from: does this serve the set log, or does it make the interface look like a productivity tool?",
+    "overview": "Ferrex is a training log built like a powerlifting scoresheet. The interface takes its cues from the precision instruments athletes trust — stopwatches, scoring tablets, weight plates. Everything is dark, dense, and direct. Bebas Neue stamps identity like a scoreboard. DM Mono renders every datum with the flat authority of a measured result.\n\nThe palette is a near-black monolith. Color exists in exactly two registers: the neutral ink stack and a coded severity vocabulary for RIR and fatigue. When the done-button turns green, it means something. The system's restraint is the point.\n\nWhat this system explicitly rejects: the motivational pastel UX of MyFitnessPal and Hevy. The SaaS dashboard template — Inter typeface, metric cards on white — is the anti-reference. Every decision starts from: does this serve the set log, or does it make the interface look like a productivity tool?",
     "keyCharacteristics": [
       "Near-black monolith: five surface depths, zero decorative color",
       "Bebas Neue (identity) + DM Mono (data): functional pairing with intentional contrast",
@@ -112,12 +112,12 @@
       { "name": "The Monolith Rule",      "body": "The only saturated colors permitted are the semantic data vocabulary (RIR scale, done-state, target). No decorative use of any named color outside its defined semantic role.", "section": "colors" },
       { "name": "The No-Softening Rule",  "body": "Error states are aggressive by design. When RIR 0 fires twice, the entire card border turns #7f1d1d. The app does not soften bad training data with neutral warnings.", "section": "colors" },
       { "name": "The Mono Data Rule",     "body": "All numeric data entry and display uses DM Mono at ≥ 16px. Anything smaller loses legibility under gym lighting.", "section": "typography" },
-      { "name": "The Bebas Ceiling",      "body": "Bebas Neue appears in exactly two contexts: the OVERLOAD wordmark and volume totals. Never in form labels, button copy, navigation, or data.", "section": "typography" },
+      { "name": "The Bebas Ceiling",      "body": "Bebas Neue appears in exactly two contexts: the Ferrex wordmark and volume totals. Never in form labels, button copy, navigation, or data.", "section": "typography" },
       { "name": "The Flat-By-Default Rule","body": "No box-shadow on any component. If a component needs to appear above others, it uses position: fixed with a border — not a shadow.", "section": "elevation" }
     ],
     "dos": [
       "Do use DM Mono for all numeric data, labels, buttons, and form text.",
-      "Do use Bebas Neue exclusively for the OVERLOAD wordmark and volume totals.",
+      "Do use Bebas Neue exclusively for the Ferrex wordmark and volume totals.",
       "Do keep all touch targets at ≥ 44×44px.",
       "Do use the RIR color vocabulary consistently: 0=red, 1=orange, 2=yellow, 3=green, 4+=gray.",
       "Do use border: 1px solid #1e1e1e as the primary depth signal. No box-shadow.",

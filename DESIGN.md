@@ -1,5 +1,5 @@
 ---
-name: OVERLOAD
+name: Ferrex
 description: Progressive overload tracker for athletes who measure everything.
 colors:
   canvas: "#0c0c0d"
@@ -37,13 +37,13 @@ rounded:
   circle: "50%"
 ---
 
-# Design System: OVERLOAD
+# Design System: Ferrex
 
 The tokens live in `src/lib/theme.js` (`C` colors, `R` corners, `F` fonts). Components use them instead of hex literals.
 
 ## 1. Overview
 
-**North star: "The Quiet Instrument."** OVERLOAD is used between sets, with tired hands and an elevated pulse. The interface stays calm and gets out of the way: dark, round, airy, and with color only when the data calls for it. It is still a precise tool (numbers in mono, large targets, no decoration), but it does not shout.
+**North star: "The Quiet Instrument."** Ferrex is used between sets, with tired hands and an elevated pulse. The interface stays calm and gets out of the way: dark, round, airy, and with color only when the data calls for it. It is still a precise tool (numbers in mono, large targets, no decoration), but it does not shout.
 
 Since December 2026 this replaces the earlier "Competition Sheet" style (bordered boxes, uppercase with letter-spacing, Bebas Neue). Every screen uses it: HOY, Informe, Objetivos, the session picker, login, the loading screen and the progress chart.
 
@@ -85,7 +85,7 @@ Since December 2026 this replaces the earlier "Competition Sheet" style (bordere
 ## 5. Components
 
 ### Header
-"Overload" in DM Sans 18/500 and the volume in DM Mono. Below that: date ▾ (opens the session picker), duration (green while the stopwatch runs) and ⋯ (account and sign out). A thin pill-shaped progress bar: ink-2 while in progress, green at 100%.
+The Ferrex wordmark (SVG, 18 px tall: brasa F + hueso ERREX, see `src/components/Logo.jsx`) and the volume in DM Mono. Below that: date ▾ (opens the session picker), duration (green while the stopwatch runs) and ⋯ (account and sign out). A thin pill-shaped progress bar: ink-2 while in progress, green at 100%.
 
 ### Day selector and tabs
 Days as a segmented pill control on surface: the active day is filled with ink and canvas text. Tabs (Hoy / Informe / Objetivos) as text, with the active one in ink, weight 500 and a 2 px underline.
@@ -146,7 +146,7 @@ Max weight per session: one ink-2 line with a faint fill, points ringed in ink-2
 
 ### Login
 
-"Overload" in DM Sans 36/500 with a one-line subtitle, a surface card with a segmented pill (Ingresar / Registrarse), raised 52 px inputs and a primary "Entrar" pill.
+The Ferrex wordmark (SVG, 220 px wide) with a one-line subtitle, a surface card with a segmented pill (Ingresar / Registrarse), raised 52 px inputs and a primary "Entrar" pill.
 
 ### Records
 

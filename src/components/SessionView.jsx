@@ -3,6 +3,7 @@ import { DAYS, getDateKey, getTodayDayKey, getNextDayKey, sortedExercises, makeE
 import { withDefaults, seedRoutine, sessionExercisesFromRoutine, findRoutineEntry, switchVariant, moveToVariant, syncSessionExercises, sameExercise } from "../lib/routine";
 import { saveSession, getSession, getLastSession, getTargets, overwriteTargets, getRecentSessions, exerciseHistoryFrom, setUserProfile, getRoutine, saveRoutine } from "../lib/db";
 import { C, R, F, FONTS_URL } from "../lib/theme";
+import { Wordmark } from "./Logo";
 import { generateReport, getWeekKey, sessionSpanSeconds, formatSpan, reportSummary } from "../lib/report";
 import { useRestTimer, useSessionTimer } from "../hooks/useTimer";
 import { useWakeLock } from "../hooks/useWakeLock";
@@ -640,7 +641,7 @@ export default function SessionView({ user, profile, onSignOut }) {
         {/* El wordmark cede tamaño al dato: a 38px no entraba junto al volumen
             en pantallas de 320px, y competía con las cifras que son el contenido. */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "12px" }}>
-          <div style={{ fontSize: "18px", fontWeight: 500, letterSpacing: "0.3px", lineHeight: 1, flexShrink: 0 }}>Overload</div>
+          <Wordmark height={18} />
           <div style={{ fontFamily: F.mono, fontSize: "20px", lineHeight: 1, color: stats.totalVol > 0 ? C.ink : C.muted }}>
             {stats.totalVol > 0 ? stats.totalVol.toLocaleString() : "—"}
             {stats.totalVol > 0 && <span style={{ fontSize: "13px", color: C.muted }}> kg</span>}
