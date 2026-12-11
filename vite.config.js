@@ -2,9 +2,8 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
-// La app vive en la raíz de ferrex.fit (Firebase Hosting). El deploy viejo a
-// imprentaonline.ar/entrenador/ construye con VITE_BASE=/entrenador/ mientras
-// dure la mudanza.
+// La app vive en la raíz de ferrex.fit (Firebase Hosting). VITE_BASE sirve si
+// alguna vez hay que publicarla bajo una subcarpeta.
 const base = process.env.VITE_BASE || "/";
 
 export default defineConfig({

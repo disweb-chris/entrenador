@@ -1,0 +1,7 @@
+# OVERLOAD se mudó a https://ferrex.fit. Todo lo que llegue a /entrenador/...
+# va a la misma ruta en el dominio nuevo, con 301 (permanente).
+<IfModule mod_headers.c>
+  Header set Cache-Control "no-cache, no-store, must-revalidate"
+</IfModule>
+RewriteEngine On
+RewriteRule ^(.*)$ https://ferrex.fit/$1 [R=301,L]
