@@ -119,30 +119,27 @@ export default function TargetRow({ name, label, secondary, target, onChange, on
     );
   }
 
+  // Nombre en su propia línea y los números debajo: en una sola fila, en un
+  // celular el nombre quedaba en ~7 letras ("Press B…") y no se sabía a qué
+  // ejercicio era cada objetivo.
   return (
     <div style={{
-      display: "flex",
-      alignItems: "center",
-      padding: "4px 0",
+      padding: "8px 0 2px",
+      paddingLeft: secondary ? "14px" : 0,
       borderBottom: "1px solid #1a1a1a",
-      gap: "8px",
-      minHeight: "54px",
     }}>
-      <span style={{
-        color: secondary ? "#888" : "#aaaaaa",
+      <div style={{
+        color: secondary ? "#888" : "#cccccc",
         fontSize: "14px",
-        paddingLeft: secondary ? "12px" : 0,
         fontFamily: "'DM Mono', monospace",
-        flex: 1,
-        overflow: "hidden",
-        textOverflow: "ellipsis",
-        whiteSpace: "nowrap",
         letterSpacing: "0.3px",
+        lineHeight: 1.4,
+        overflowWrap: "anywhere",
       }}>
         {secondary && "↳ "}{label ?? name}
-      </span>
+      </div>
 
-      <div style={{ display: "flex", alignItems: "center", gap: "2px", flexShrink: 0 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "2px" }}>
         {cell("series")}
         <span style={sepSt}>×</span>
         {cell("reps")}
@@ -158,7 +155,7 @@ export default function TargetRow({ name, label, secondary, target, onChange, on
             color: "#555555",
             fontSize: "16px",
             cursor: "pointer",
-            marginLeft: "6px",
+            marginLeft: "auto",
             padding: "0 4px",
             height: "44px",
             minWidth: "44px",
