@@ -11,15 +11,22 @@ export default function ExerciseCard({ name, type, data, load, variants, baseNam
   const [showSwitch, setShowSwitch] = useState(false);
   const [newVariant, setNewVariant] = useState("");
   const [switchError, setSwitchError] = useState("");
+  // Con todas las series hechas, cambiar es ambiguo: ¿lo hiciste en otra
+  // máquina (mover las series) o vas a hacer más (agregar aparte)? Antes
+  // siempre agregaba una tarjeta nueva con una serie vacía.
+  const [pendingChoice, setPendingChoice] = useState(null);
   const otherVariants = (variants || []).filter(v => !sameExercise(v.nombre, name));
   // Con alternativas el botón cambia; sin ninguna, agrega la primera.
   const hasVariants = otherVariants.length > 0;
 
   // onSwitchVariant devuelve un mensaje si no se pudo (ej. el nombre ya es
   // otro ejercicio de la sesión). Si cambió, esta tarjeta se desmonta.
-  function doSwitch(v, opts) {
+  function doSwitch(v, opts = {}) {
+    const allDone = sets.length > 0 && sets.every(s => s.done);
+    if (allDone && opts.move == null) { setPendingChoice({ v, opts }); return; }
     const err = onSwitchVariant(v, opts);
     if (err) setSwitchError(err);
+    else { setPendingChoice(null); setShowSwitch(false); }
   }
 
   function switchToNew() {
@@ -150,8 +157,11 @@ export default function ExerciseCard({ name, type, data, load, variants, baseNam
     }}>
       {/* Header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "10px" }}>
-        <div style={{ flex: 1 }}>
-          <div style={{ fontSize: "16px", fontWeight: "500", letterSpacing: "0.5px", marginBottom: "4px" }}>
+        {/* minWidth 0: sin esto la columna no se achica por debajo de su palabra
+            más larga y, con los botones de la derecha, la tarjeta se salía de
+            la pantalla en un celular de 375px. */}
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: "16px", fontWeight: "500", letterSpacing: "0.5px", marginBottom: "4px", overflowWrap: "anywhere" }}>
             {name}
             {/* Parte del nombre: sin esto 20kg por lado y 40kg en total se leen
                 como cargas distintas. */}
@@ -165,6 +175,22 @@ export default function ExerciseCard({ name, type, data, load, variants, baseNam
               principio de la línea cuando el nombre del ejercicio forzaba el wrap. */}
           <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center" }}>
             <span style={{ fontSize: "12px", color: "#888", letterSpacing: "1px", textTransform: "uppercase" }}>{type}</span>
+            {/* El RIR promedio es un dato del ejercicio: va con los demás datos y
+                no le quita ancho al nombre en el encabezado. */}
+            {rirAvg !== null && (
+              <span style={{
+                fontSize: "12px", padding: "2px 8px", borderRadius: "4px",
+                background: RIR_CONFIG[Math.min(4, Math.round(rirAvg))]?.bg,
+                color: RIR_CONFIG[Math.min(4, Math.round(rirAvg))]?.text,
+              }}>
+                RIR {rirAvg}
+              </span>
+            )}
+            {hasRir0 && (
+              <span style={{ fontSize: "12px", background: "#7f1d1d", color: "#fca5a5", padding: "2px 8px", borderRadius: "4px" }}>
+                ⚠ RIR 0
+              </span>
+            )}
             {baseName && !sameExercise(baseName, name) && (
               <span style={{ fontSize: "12px", color: "#a78bfa", letterSpacing: "0.5px" }}>⇄ en lugar de {baseName}</span>
             )}
@@ -178,23 +204,9 @@ export default function ExerciseCard({ name, type, data, load, variants, baseNam
             )}
           </div>
         </div>
-        <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
-          {hasRir0 && (
-            <div style={{ fontSize: "12px", background: "#7f1d1d", color: "#fca5a5", padding: "4px 8px", borderRadius: "4px" }}>
-              ⚠ RIR 0
-            </div>
-          )}
-          {rirAvg !== null && (
-            <div style={{
-              fontSize: "13px", padding: "4px 10px", borderRadius: "6px",
-              background: RIR_CONFIG[Math.min(4, Math.round(rirAvg))]?.bg,
-              color: RIR_CONFIG[Math.min(4, Math.round(rirAvg))]?.text,
-            }}>
-              RIR {rirAvg}
-            </div>
-          )}
+        <div style={{ display: "flex", gap: "6px", alignItems: "center", flexShrink: 0, marginLeft: "8px" }}>
           {onSwitchVariant && (
-            <button onClick={() => { setShowSwitch(!showSwitch); setSwitchError(""); }}
+            <button onClick={() => { setShowSwitch(!showSwitch); setSwitchError(""); setPendingChoice(null); }}
               aria-expanded={showSwitch}
               aria-label={hasVariants ? `Cambiar ${name} por otro ejercicio` : `Agregar una alternativa a ${name}`}
               style={{
@@ -236,6 +248,31 @@ export default function ExerciseCard({ name, type, data, load, variants, baseNam
           <div style={{ fontSize: "11px", color: "#888", letterSpacing: "1.5px", marginBottom: "8px" }}>
             {hasVariants ? `CAMBIAR ${name.toUpperCase()} POR` : `ALTERNATIVA PARA ${name.toUpperCase()}`}
           </div>
+          {pendingChoice ? (
+            <div>
+              <div style={{ fontSize: "13px", color: "#ccc", lineHeight: 1.6, marginBottom: "10px" }}>
+                Ya hiciste las {sets.length} series de {name}. ¿Qué pasó con {pendingChoice.v.nombre}?
+              </div>
+              <button onClick={() => doSwitch(pendingChoice.v, { ...pendingChoice.opts, move: true })}
+                style={choiceBtn(true)}>
+                Las hice en {pendingChoice.v.nombre}
+                <span style={{ display: "block", fontSize: "11px", color: "#555", marginTop: "2px" }}>
+                  Mueve las {sets.length} series
+                </span>
+              </button>
+              <button onClick={() => doSwitch(pendingChoice.v, { ...pendingChoice.opts, move: false })}
+                style={choiceBtn(false)}>
+                Voy a hacer más en {pendingChoice.v.nombre}
+                <span style={{ display: "block", fontSize: "11px", color: "#888", marginTop: "2px" }}>
+                  La agrega aparte, con series nuevas
+                </span>
+              </button>
+              <button onClick={() => setPendingChoice(null)}
+                style={{ ...subtleBtn, color: "#888", width: "100%" }}>
+                volver
+              </button>
+            </div>
+          ) : (<>
           {otherVariants.length > 0 && (
             <div role="group" aria-label={`Alternativas de ${name}`}
               style={{ display: "flex", flexDirection: "column", gap: "6px", marginBottom: "10px" }}>
@@ -282,6 +319,7 @@ export default function ExerciseCard({ name, type, data, load, variants, baseNam
             style={{ ...subtleBtn, color: "#888", width: "100%", marginTop: "4px" }}>
             cancelar
           </button>
+          </>)}
         </div>
       )}
 
@@ -495,6 +533,15 @@ const subtleBtn = {
   fontFamily: "'DM Mono'", cursor: "pointer", letterSpacing: "0.5px",
   padding: "4px 0", minHeight: "44px",
 };
+
+// Opciones del panel de cambio cuando el ejercicio ya está terminado.
+const choiceBtn = primary => ({
+  display: "block", width: "100%", textAlign: "left", minHeight: "52px",
+  padding: "8px 12px", marginBottom: "6px", borderRadius: "6px", cursor: "pointer",
+  border: `1px solid ${primary ? "#f0f0f0" : "#333"}`,
+  background: primary ? "#f0f0f0" : "#151515", color: primary ? "#0a0a0a" : "#f0f0f0",
+  fontFamily: "'DM Mono'", fontSize: "13px", letterSpacing: "0.5px",
+});
 
 // DESIGN.md marca las pills de RIR como target crítico: se tocan una vez por
 // serie con la mano cansada. Estaban en 34px de alto.

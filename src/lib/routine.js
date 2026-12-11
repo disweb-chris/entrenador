@@ -284,6 +284,47 @@ export function switchVariant(exercises, fromName, variant, { baseName, targets,
   return out;
 }
 
+/**
+ * Pasa las series de un ejercicio a otra variante del mismo lugar: para
+ * corregir "lo hice en la barra y lo anoté en la máquina". Las series (con su
+ * hora) quedan tal cual; cambian el nombre, la carga y el descanso. Si la
+ * variante ya estaba en la sesión, sus series hechas se conservan y las
+ * movidas se suman. Otras variantes del lugar sin series hechas se quitan.
+ */
+export function moveToVariant(exercises, fromName, variant, { baseName } = {}) {
+  const current = exercises?.[fromName];
+  if (!current || !variant?.nombre || variant.nombre === fromName) return exercises;
+  const base = baseName ?? current.variantOf ?? fromName;
+  const existing = exercises[variant.nombre];
+  const keep = (existing?.sets || []).filter(s => s.done);
+  const sets = [...keep, ...(current.sets || [])]
+    .sort((a, b) => (a.done ? a.doneAt ?? 0 : Infinity) - (b.done ? b.doneAt ?? 0 : Infinity));
+
+  const type = variant.tipo || current.type || "isolation";
+  const next = {
+    ...(existing || {}),
+    type,
+    notes: existing?.notes ?? variant.notas ?? "",
+    restTime: existing?.restTime ?? variant.descanso ?? current.restTime ?? REST_DEFAULTS[type] ?? 60,
+    sets,
+    order: current.order ?? existing?.order,
+  };
+  delete next.load;
+  delete next.variantOf;
+  if (variant.carga) next.load = variant.carga;
+  if (!sameExercise(variant.nombre, base)) next.variantOf = base;
+
+  const out = { ...exercises };
+  delete out[fromName];
+  for (const [name, ex] of Object.entries(out)) {
+    if (name === variant.nombre) continue;
+    const inSlot = sameExercise(name, base) || sameExercise(ex?.variantOf, base);
+    if (inSlot && !hasDone(ex)) delete out[name];
+  }
+  out[variant.nombre] = next;
+  return out;
+}
+
 /** Rutina de un día a partir de una sesión, para poder exportarla como JSON. */
 export function routineDayFromSession(session, dayRoutine) {
   const known = new Map((dayRoutine?.ejercicios || []).map(e => [e.nombre, e]));

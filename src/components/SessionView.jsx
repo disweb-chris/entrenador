@@ -1,8 +1,8 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { DAYS, getDateKey, getTodayDayKey, getNextDayKey, sortedExercises, makeEmptySet, Z } from "../lib/constants";
-import { withDefaults, seedRoutine, sessionExercisesFromRoutine, findRoutineEntry, switchVariant, syncSessionExercises, sameExercise } from "../lib/routine";
+import { withDefaults, seedRoutine, sessionExercisesFromRoutine, findRoutineEntry, switchVariant, moveToVariant, syncSessionExercises, sameExercise } from "../lib/routine";
 import { saveSession, getSession, getSessionForDay, getLastSession, getTargets, overwriteTargets, getRecentSessions, exerciseHistoryFrom, setUserProfile, getRoutine, saveRoutine } from "../lib/db";
-import { generateReport, getWeekKey } from "../lib/report";
+import { generateReport, getWeekKey, sessionSpanSeconds, formatSpan } from "../lib/report";
 import { useRestTimer, useSessionTimer } from "../hooks/useTimer";
 import { useWakeLock } from "../hooks/useWakeLock";
 import ExerciseCard from "./ExerciseCard";
@@ -272,8 +272,18 @@ export default function SessionView({ user, profile, onSignOut }) {
 
   // Un toque en la tarjeta cambia a otra máquina o variante en el mismo lugar.
   // Devuelve un mensaje si no se puede, para mostrarlo en la tarjeta.
-  function switchExercise(fromName, variant, baseName, { isNew = false } = {}) {
+  function switchExercise(fromName, variant, baseName, { isNew = false, move = false } = {}) {
     const existing = session?.exercises?.[variant.nombre];
+    // Pasar las series hechas a otra variante del lugar (corregir dónde se hizo).
+    if (move) {
+      if (existing && !(sameExercise(variant.nombre, baseName) || sameExercise(existing.variantOf, baseName))) {
+        return `"${variant.nombre}" ya está en la sesión de hoy.`;
+      }
+      if (isNew && baseName) addAlternative(baseName, { nombre: variant.nombre });
+      touchedRef.current = true;
+      setSession(prev => ({ ...prev, exercises: moveToVariant(prev.exercises, fromName, variant, { baseName }) }));
+      return null;
+    }
     // Volver a una variante que ya tiene series hechas hoy está bien (switchVariant
     // no la duplica); chocar con otro ejercicio distinto de la sesión, no.
     const sameSlot = existing && (sameExercise(variant.nombre, baseName) || sameExercise(existing.variantOf, baseName));
@@ -357,7 +367,9 @@ export default function SessionView({ user, profile, onSignOut }) {
   }
 
   const stats = (() => {
-    if (!session) return { totalSets: 0, doneSets: 0, totalVol: 0, pct: 0 };
+    // Mientras carga otro día, `session` todavía es la del anterior: mostrar sus
+    // números bajo el nombre del nuevo día confundía (30/30 en un día sin hacer).
+    if (!session || loading) return { totalSets: 0, doneSets: 0, totalVol: 0, pct: 0 };
     let totalSets = 0, doneSets = 0, totalVol = 0;
     Object.values(session.exercises || {}).forEach(ex => {
       (ex.sets || []).forEach(s => {
@@ -420,8 +432,9 @@ export default function SessionView({ user, profile, onSignOut }) {
       session,
       lastSession,
       dayKey: activeDay,
+      focus: routine?.[activeDay]?.foco,
       dateKey: activeDateKey,
-      sessionDuration: sessionTimer.formatted,
+      sessionDuration: sessionTimer.running ? sessionTimer.formatted : (spanSeconds ? formatSpan(spanSeconds) : "—"),
       userName: profile?.name || user.email,
       bests,
       stagnations,
@@ -486,6 +499,8 @@ export default function SessionView({ user, profile, onSignOut }) {
   }
 
   const dayInfo = DAYS.find(d => d.key === activeDay);
+  // Lo que duró la sesión según las series hechas, cuando el cronómetro no corre.
+  const spanSeconds = sessionSpanSeconds(session?.exercises);
   const isPastSession = viewDate !== null;
 
   return (
@@ -553,7 +568,7 @@ export default function SessionView({ user, profile, onSignOut }) {
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "10px", flexShrink: 0 }}>
             <span style={{ fontSize: "13px", color: sessionTimer.running ? "#22c55e" : "#888", letterSpacing: "0.5px" }}>
-              {sessionTimer.running ? `⏱ ${sessionTimer.formatted}` : "sin iniciar"}
+              {sessionTimer.running ? `⏱ ${sessionTimer.formatted}` : spanSeconds ? `⏱ ${formatSpan(spanSeconds)}` : "sin iniciar"}
             </span>
             {/* Vivía al final del carrusel de días, donde quedaba fuera de pantalla
                 en todo teléfono: había que scrollear la tira para poder salir. */}
@@ -572,7 +587,7 @@ export default function SessionView({ user, profile, onSignOut }) {
           <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
             <span style={{ color: "#888", fontSize: "12px", letterSpacing: "2px" }}>PROGRESO</span>
             <span style={{ color: stats.pct === 100 ? "#22c55e" : "#ccc", fontSize: "13px" }}>
-              {stats.doneSets}/{stats.totalSets} · {stats.pct}%
+              {loading ? "…" : `${stats.doneSets}/${stats.totalSets} · ${stats.pct}%`}
             </span>
           </div>
           <div style={{ height: "5px", background: "#1a1a1a", borderRadius: "3px", overflow: "hidden" }}>

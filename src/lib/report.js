@@ -27,7 +27,7 @@ function inTrainedOrder(session, dayKey) {
   });
 }
 
-export function generateReport({ session, lastSession, dayKey, dateKey, sessionDuration, userName, bests, stagnations }) {
+export function generateReport({ session, lastSession, dayKey, dateKey, sessionDuration, userName, bests, stagnations, focus }) {
   const dayInfo = DAYS.find(d => d.key === dayKey);
   const lines = [];
 
@@ -35,7 +35,8 @@ export function generateReport({ session, lastSession, dayKey, dateKey, sessionD
   lines.push(`INFORME DE SESIÓN — OVERLOAD`);
   lines.push(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
   lines.push(`Usuario: ${userName}`);
-  lines.push(`Día: ${dayInfo?.full} (${dayInfo?.focus})`);
+  // El foco sale de la rutina del usuario; el de DAYS es el de la semilla vieja.
+  lines.push(`Día: ${dayInfo?.full} (${focus || dayInfo?.focus})`);
   lines.push(`Fecha: ${dateKey}`);
   lines.push(`Duración: ${sessionDuration}`);
 
@@ -137,4 +138,29 @@ export function getWeekKey(date = new Date()) {
   const week1 = new Date(d.getFullYear(), 0, 4);
   const weekNum = 1 + Math.round(((d - week1) / 86400000 - 3 + ((week1.getDay() + 6) % 7)) / 7);
   return `${d.getFullYear()}-W${String(weekNum).padStart(2, "0")}`;
+}
+
+/**
+ * Duración de una sesión a partir de la hora de sus series hechas. El
+ * cronómetro vive en el localStorage del teléfono que lo arrancó: al recargar,
+ * en otro dispositivo o con series cargadas desde Claude decía "sin iniciar" y
+ * el informe salía con 00:00. Los huecos de más de 20 minutos no cuentan
+ * (una pausa larga o una serie corregida horas después no es entrenamiento).
+ */
+export function sessionSpanSeconds(exercises, maxGapMs = 20 * 60 * 1000) {
+  const times = Object.values(exercises || {})
+    .flatMap(ex => (ex?.sets || []).filter(s => s.done && s.doneAt).map(s => s.doneAt))
+    .sort((a, b) => a - b);
+  let total = 0;
+  for (let i = 1; i < times.length; i++) {
+    const gap = times[i] - times[i - 1];
+    if (gap <= maxGapMs) total += gap;
+  }
+  return Math.round(total / 1000);
+}
+
+/** 4260 → "1h 11m"; 540 → "9m". */
+export function formatSpan(seconds) {
+  const m = Math.round(seconds / 60);
+  return m >= 60 ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m` : `${m}m`;
 }
