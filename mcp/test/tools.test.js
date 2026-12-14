@@ -94,7 +94,17 @@ test("registrar_set crea la sesión de hoy desde la rutina con el día de la rot
   assert.equal(sets.length, 3);
   assert.deepEqual({ ...sets[0], doneAt: 0 }, { weight: "150", reps: "12", rir: 1, fatigue: 3, done: true, notes: "", doneAt: 0 });
   assert.equal(sets[1].done, false);
+  // Las pendientes vienen precargadas con el objetivo (145 × 13).
+  assert.equal(sets[1].weight, "145");
+  assert.equal(sets[1].reps, "13");
   assert.equal(saved.exercises["Remo en T Apoyado"].order, 1);
+
+  // La siguiente serie completa la segunda precargada, no agrega una cuarta.
+  await call("registrar_set", { ejercicio: "Jalón Cerrado con V", peso: 150, reps: 11, rir: 1 });
+  const after = doc(`${UID}_${today()}_jueves`).exercises["Jalón Cerrado con V"].sets;
+  assert.equal(after.length, 3);
+  assert.equal(after[1].done, true);
+  assert.equal(after[1].reps, "11");
   assert.equal(r.record.es_record, true);
   assert.deepEqual(db._data.get(`users/${UID}`).lastWorkedDay, "jueves");
 });

@@ -389,7 +389,11 @@ function hasDoneSets(session) {
   return Object.values(session?.exercises || {}).some(ex => (ex.sets || []).some(s => s.done));
 }
 
-const isBlank = s => !s.done && (s.weight === "" || s.weight == null) && (s.reps === "" || s.reps == null);
+// Pendiente = sin hacer, como el check de la app. Las series pendientes vienen
+// precargadas con el objetivo (o la sesión anterior): exigir que estuvieran
+// vacías hacía que registrar_set agregara una serie de más en vez de completar
+// la siguiente.
+const isPending = s => !s.done;
 
 /** Todos los nombres de la rutina de un día, principales y alternativas. */
 export function routineVariantNames(dayRoutine) {
@@ -474,7 +478,7 @@ export function addDoneSet(exercise, { peso, reps, rir, fatiga, notas }) {
     doneAt: Date.now(),
   };
   exercise.sets ||= [];
-  const idx = exercise.sets.findIndex(isBlank);
+  const idx = exercise.sets.findIndex(isPending);
   if (idx === -1) {
     exercise.sets.push(set);
     return exercise.sets.length - 1;
