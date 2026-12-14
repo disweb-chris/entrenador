@@ -68,6 +68,44 @@ export function withDefaults(days) {
 }
 
 /**
+ * Peso y reps que pide el objetivo para la serie `i`, como texto (así los
+ * guardan los inputs). null si el objetivo no dice ninguno de los dos.
+ * `reps_por_serie` manda sobre `reps`; si tiene menos entradas que series, la
+ * última vale para las que sobran. Peso 0 es "sin carga" (plancha): queda vacío.
+ */
+export function targetSetValues(target, i) {
+  if (!target) return null;
+  const perSet = Array.isArray(target.reps_por_serie) ? target.reps_por_serie : null;
+  const repsRaw = perSet?.length ? (perSet[i] ?? perSet[perSet.length - 1]) : target.reps;
+  const peso = parseFloat(target.peso);
+  const reps = parseInt(repsRaw);
+  const out = {
+    weight: peso > 0 ? String(peso) : "",
+    reps: reps > 0 ? String(reps) : "",
+  };
+  return out.weight || out.reps ? out : null;
+}
+
+/**
+ * Completa con el objetivo las series pendientes que están en blanco. Antes
+ * la sesión mostraba "Objetivo 3 × 12 · 50 kg" arriba y las series vacías
+ * abajo: había que tipear lo mismo que ya decía la tarjeta. Una serie hecha o
+ * con algo escrito no se toca. Devuelve el mismo array si no cambió nada.
+ */
+export function fillSetsFromTarget(sets, target) {
+  if (!target || !sets?.length) return sets;
+  let changed = false;
+  const out = sets.map((s, i) => {
+    if (s?.done || (s?.weight ?? "") !== "" || (s?.reps ?? "") !== "") return s;
+    const vals = targetSetValues(target, i);
+    if (!vals) return s;
+    changed = true;
+    return { ...s, ...vals };
+  });
+  return changed ? out : sets;
+}
+
+/**
  * Ejercicios de una sesión nueva a partir de la rutina.
  *
  * El descanso sale de la rutina, pero si la sesión anterior tenía otro se
@@ -85,7 +123,7 @@ export function sessionExercisesFromRoutine(dayRoutine, { lastSession, targets }
       order: idx,
       notes: ex.notas || "",
       restTime: prev?.restTime ?? ex.descanso ?? REST_DEFAULTS[ex.tipo] ?? 60,
-      sets: Array.from({ length: series }, makeEmptySet),
+      sets: fillSetsFromTarget(Array.from({ length: series }, makeEmptySet), targets?.[ex.nombre]),
       // Firestore rechaza undefined: la carga sólo viaja si está definida.
       ...(ex.carga ? { load: ex.carga } : {}),
     };
@@ -195,7 +233,10 @@ export function syncSessionExercises(exercises, dayRoutine, { targets, prevTarge
         sets = current.slice(0, end);
       }
     }
-    if (sets.length !== current.length) {
+    // Objetivos que llegaron después de crear la sesión (o series recién
+    // agregadas) también traen su peso y reps.
+    sets = fillSetsFromTarget(sets, targets?.[name]);
+    if (sets !== current) {
       changed = true;
       out[name] = { ...ex, sets };
     } else {
@@ -249,7 +290,7 @@ export function switchVariant(exercises, fromName, variant, { baseName, targets,
     type,
     notes: variant.notas || "",
     restTime: restTime ?? variant.descanso ?? REST_DEFAULTS[type] ?? 60,
-    sets: Array.from({ length: count }, makeEmptySet),
+    sets: fillSetsFromTarget(Array.from({ length: count }, makeEmptySet), targets?.[variant.nombre]),
     ...(variant.carga ? { load: variant.carga } : {}),
     ...(variant.nombre !== base ? { variantOf: base } : {}),
   };
